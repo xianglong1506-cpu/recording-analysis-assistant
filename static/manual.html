@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>录音助手 · 操作指南（飞书云文档版）</title>
+<style>
+:root {
+  --bg-page: #ffffff;
+  --bg-sidebar: #f7f8fa;
+  --bg-hover: #eff0f1;
+  --bg-active: #e8f0ff;
+  --border: #e5e6eb;
+  --border-soft: #f0f1f5;
+  --text-1: #1f2329;
+  --text-2: #646a73;
+  --text-3: #8f959e;
+  --feishu-blue: #3370ff;
+  --feishu-blue-hover: #245bdb;
+  --brand-green: #059669;
+  --brand-green-soft: #ecfdf5;
+  --shadow-sm: 0 2px 8px rgba(31, 35, 41, 0.06);
+  --shadow-md: 0 6px 20px rgba(31, 35, 41, 0.08);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --sidebar-w: 272px;
+  --topbar-h: 54px;
+  --doc-font-size: 15.5px;
+}
+
+body.font-lg {
+  --doc-font-size: 17px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-1);
+  line-height: 1.75;
+  font-size: var(--doc-font-size);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reading Progress Bar */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #059669, #3370ff);
+  z-index: 120;
+  transition: width 0.08s linear;
+}
+
+/* Top Navigation Bar (Feishu Docx Style) */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-h);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  z-index: 100;
+  gap: 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.doc-brand-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #059669, #10b981);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-2);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.breadcrumb-root {
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.breadcrumb-root:hover {
+  color: var(--text-1);
+}
+
+.breadcrumb-sep {
+  color: var(--text-3);
+}
+
+.breadcrumb-cur {
+  color: var(--text-1);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-pill {
+  font-size: 11.5px;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Search Box */
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #f2f3f5;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 8px 0 10px;
+  height: 32px;
+  width: 228px;
+  transition: all 0.18s;
+}
+
+.search-box:focus-within {
+  background: #fff;
+  border-color: var(--feishu-blue);
+  box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.12);
+  width: 268px;
+}
+
+.search-box svg {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.search-box input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: var(--text-1);
+  width: 100%;
+  padding: 0 6px;
+}
+
+.search-kbd {
+  font-size: 11px;
+  color: var(--text-3);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 18px;
+  flex-shrink: 0;
+}
+
+.search-nav {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.search-nav.active {
+  display: flex;
+}
+
+.search-count {
+  font-size: 11.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  padding-right: 2px;
+}
+
+.search-mini-btn {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  color: var(--text-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.search-mini-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.top-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.top-btn:hover {
+  background: var(--bg-sidebar);
+  border-color: #d0d3d6;
+}
+
+.top-btn.primary {
+  background: var(--feishu-blue);
+  border-color: var(--feishu-blue);
+  color: #fff;
+}
+
+.top-btn.primary:hover {
+  background: var(--feishu-blue-hover);
+}
+
+/* Main Shell Layout */
+.layout {
+  display: flex;
+  padding-top: var(--topbar-h);
+  min-height: 100vh;
+}
+
+/* Left Sticky Outline Sidebar */
+.sidebar {
+  position: fixed;
+  top: var(--topbar-h);
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 60;
+  transition: transform 0.22s ease;
+}
+
+body.sidebar-collapsed .sidebar {
+  transform: translateX(-100%);
+}
+
+.sidebar-head {
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: 0.03em;
+}
+
+.outline-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2px 10px 16px;
+}
+
+.outline-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.outline-nav::-webkit-scrollbar-thumb {
+  background: rgba(31, 35, 41, 0.12);
+  border-radius: 4px;
+}
+
+.outline-group {
+  margin-bottom: 4px;
+}
+
+.outline-h1 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--text-1);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 0.14s, color 0.14s;
+  line-height: 1.45;
+}
+
+.outline-h1:hover {
+  background: var(--bg-hover);
+}
+
+.outline-h1.active {
+  background: var(--bg-active);
+  color: var(--feishu-blue);
+}
+
+.outline-h2 {
+  display: block;
+  padding: 4.5px 10px 4.5px 28px;
+  border-radius: 6px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 12.5px;
+  line-height: 1.45;
+  transition: background 0.14s, color 0.14s;
+  position: relative;
+}
+
+.outline-h2:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.outline-h2.active {
+  color: var(--feishu-blue);
+  background: rgba(51, 112, 255, 0.08);
+  font-weight: 500;
+}
+
+.outline-h2.active::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--feishu-blue);
+}
+
+.sidebar-foot {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  background: #f2f4f7;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.quick-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text-1);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.quick-shortcut:hover {
+  border-color: var(--feishu-blue);
+  box-shadow: var(--shadow-sm);
+  color: var(--feishu-blue);
+}
+
+/* Main Document Canvas */
+.doc-stage {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  transition: margin-left 0.22s ease;
+  padding-bottom: 96px;
+}
+
+body.sidebar-collapsed .doc-stage {
+  margin-left: 0;
+}
+
+/* Feishu Cover Banner */
+.doc-cover {
+  height: 176px;
+  width: 100%;
+  background:
+    radial-gradient(circle at 18% 30%, rgba(16, 185, 129, 0.42), transparent 48%),
+    radial-gradient(circle at 82% 70%, rgba(59, 130, 246, 0.45), transparent 52%),
+    linear-gradient(125deg, #064e3b 0%, #0f766e 46%, #1d4ed8 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.doc-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.doc-container {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 0 36px;
+  position: relative;
+}
+
+.doc-hero-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  margin-top: -36px;
+  position: relative;
+  z-index: 2;
+  border: 2px solid #fff;
+}
+
+.doc-title {
+  margin-top: 18px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+.doc-subtitle {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.doc-meta-bar {
+  margin-top: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.doc-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.doc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.doc-tag {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f2f3f5;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.doc-tag.blue { background: #eff6ff; color: #1d4ed8; }
+.doc-tag.green { background: #ecfdf5; color: #047857; }
+
+/* Document Typography */
+.doc-body section {
+  margin-top: 40px;
+}
+
+.doc-body h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.4;
+}
+
+.doc-body h2 {
+  font-size: 17.5px;
+  font-weight: 600;
+  color: var(--text-1);
+  margin: 24px 0 10px;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.doc-body h2::before {
+  content: "";
+  width: 3.5px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--feishu-blue);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.doc-body p {
+  margin: 10px 0;
+  color: #2b303a;
+}
+
+.doc-body ul, .doc-body ol {
+  margin: 10px 0 14px 22px;
+  color: #2b303a;
+}
+
+.doc-body li {
+  margin: 6px 0;
+}
+
+.doc-body li strong {
+  color: var(--text-1);
+}
+
+/* Inline UI Path & Code Pills */
+.ui-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 0 2px;
+  font-size: 0.88em;
+  font-weight: 600;
+  color: #1e40af;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 5px;
+  vertical-align: baseline;
+}
+
+.kbd-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 0.84em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text-1);
+  background: #f5f6f7;
+  border: 1px solid #d0d3d6;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+  background: #f2f3f5;
+  color: #c2410c;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+/* Feishu Callout Blocks */
+.callout {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  margin: 16px 0;
+  border: 1px solid transparent;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.callout-ico {
+  font-size: 19px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.callout-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 3px;
+  color: var(--text-1);
+}
+
+.callout.green {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.callout.blue {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.callout.amber {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.callout.purple {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
+/* Feature Grid Cards */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.feat-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  background: #fff;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+.feat-card:hover {
+  border-color: #c2d4ff;
+  box-shadow: var(--shadow-sm);
+}
+
+.feat-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 650;
+  font-size: 15px;
+  margin-bottom: 6px;
+  color: var(--text-1);
+}
+
+.feat-card p {
+  margin: 0;
+  font-size: 13.8px;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+
+/* Numbered Step Cards */
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.step-card {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--feishu-blue);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.step-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-title {
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--text-1);
+  margin-bottom: 5px;
+}
+
+.step-content p {
+  margin: 5px 0;
+  font-size: 14.3px;
+  color: #374151;
+}
+
+/* Link Action Box (for Invite URL) */
+.link-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f7f8fa;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.link-box-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--feishu-blue);
+  word-break: break-all;
+  text-decoration: none;
+  flex: 1;
+  min-width: 200px;
+}
+
+.link-box-url:hover {
+  text-decoration: underline;
+}
+
+.link-box-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mini-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.14s;
+}
+
+.mini-btn:hover {
+  border-color: var(--feishu-blue);
+  color: var(--feishu-blue);
+}
+
+.mini-btn.solid {
+  background: var(--feishu-blue);
+  border-color: var(--feishu-blue);
+  color: #fff;
+}
+
+.mini-btn.solid:hover {
+  background: var(--feishu-blue-hover);
+  color: #fff;
+}
+
+/* Feishu Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+thead {
+  background: #f5f6f7;
+}
+
+th {
+  padding: 11px 14px;
+  font-weight: 600;
+  color: var(--text-1);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  color: #2b303a;
+  vertical-align: top;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #fafbfc;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.green { background: #ecfdf5; color: #047857; }
+.badge.blue { background: #eff6ff; color: #1d4ed8; }
+.badge.amber { background: #fffbeb; color: #b45309; }
+.badge.purple { background: #f5f3ff; color: #6d28d9; }
+.badge.slate { background: #f1f5f9; color: #334155; }
+
+/* Feishu Toggle / Accordion Blocks (▶ 折叠列表) */
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+details.feishu-toggle {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  transition: border-color 0.15s;
+}
+
+details.feishu-toggle[open] {
+  border-color: #c2d4ff;
+  box-shadow: 0 2px 10px rgba(51, 112, 255, 0.05);
+}
+
+details.feishu-toggle summary {
+  list-style: none;
+  padding: 13px 16px;
+  font-weight: 600;
+  font-size: 14.8px;
+  color: var(--text-1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+details.feishu-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+.toggle-arrow {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  transition: transform 0.18s ease, color 0.15s;
+  flex-shrink: 0;
+}
+
+details.feishu-toggle[open] .toggle-arrow {
+  transform: rotate(90deg);
+  color: var(--feishu-blue);
+}
+
+.toggle-body {
+  padding: 0 16px 14px 44px;
+  font-size: 14.2px;
+  color: #374151;
+  line-height: 1.7;
+}
+
+.toggle-body p {
+  margin: 6px 0;
+}
+
+/* Search Highlight */
+mark.search-hit {
+  background: #fef08a;
+  color: #1f2329;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+mark.search-hit.current {
+  background: #f97316;
+  color: #fff;
+}
+
+/* Back to Top & Toast */
+.back-top-btn {
+  position: fixed;
+  right: 26px;
+  bottom: 28px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-2);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  transition: all 0.18s;
+}
+
+.back-top-btn.show {
+  display: flex;
+}
+
+.back-top-btn:hover {
+  color: var(--feishu-blue);
+  border-color: var(--feishu-blue);
+  transform: translateY(-2px);
+}
+
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  background: #1f2329;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.22s ease;
+  z-index: 200;
+  box-shadow: var(--shadow-md);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Footer */
+.doc-footer {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* Responsive */
+@media (max-width: 920px) {
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-md);
+  }
+  body.mobile-nav-open .sidebar {
+    transform: translateX(0);
+  }
+  .doc-stage {
+    margin-left: 0;
+  }
+  .doc-container {
+    padding: 0 20px;
+  }
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+  .saved-pill, .search-kbd {
+    display: none;
+  }
+  .search-box {
+    width: 165px;
+  }
+  .search-box:focus-within {
+    width: 200px;
+  }
+}
+
+/* Print / Export PDF */
+@media print {
+  .topbar, .sidebar, .back-top-btn, .read-progress, .toast {
+    display: none !important;
+  }
+  .layout {
+    padding-top: 0;
+  }
+  .doc-stage {
+    margin-left: 0 !important;
+    padding-bottom: 0;
+  }
+  .doc-cover {
+    height: 110px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  details.feishu-toggle {
+    break-inside: avoid;
+  }
+}
+
+/* Feishu-style Embedded Step Figures & Lightbox */
+.doc-figure {
+  margin: 12px 0 4px;
+  padding: 10px;
+  background: #f8f9fb;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+.doc-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 7px;
+  border: 1px solid rgba(31, 35, 41, 0.08);
+  cursor: zoom-in;
+  display: block;
+  margin: 0 auto;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.doc-figure img:hover {
+  box-shadow: 0 6px 20px rgba(31, 35, 41, 0.12);
+}
+.doc-figure.qr img {
+  max-width: 340px;
+}
+.doc-figure figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text-3);
+  line-height: 1.5;
+}
+.img-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(4px);
+  z-index: 260;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 28px;
+  cursor: zoom-out;
+}
+.img-lightbox.open {
+  display: flex;
+}
+.img-lightbox img {
+  max-width: min(94vw, 1180px);
+  max-height: 84vh;
+  border-radius: 10px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  background: #fff;
+}
+.img-lightbox-cap {
+  margin-top: 12px;
+  color: #e2e8f0;
+  font-size: 13.5px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="read-progress" id="read-progress"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="icon-btn" id="btn-toggle-sidebar" title="展开/收起目录大纲" onclick="toggleOutlineSidebar()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+    </button>
+    <span class="doc-brand-badge" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    </span>
+    <nav class="breadcrumb" aria-label="面包屑导航">
+      <a href="/" class="breadcrumb-root">录音助手</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-cur">全功能操作指南</span>
+    </nav>
+    <span class="saved-pill">本地离线手册 · 已同步最新功能</span>
+  </div>
+
+  <div class="topbar-right">
+    <div class="search-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="doc-search" type="text" placeholder="搜索手册内容..." autocomplete="off" />
+      <span class="search-kbd" id="search-kbd">⌘K</span>
+      <div class="search-nav" id="search-nav">
+        <span class="search-count" id="search-count">0/0</span>
+        <button type="button" class="search-mini-btn" title="上一个" onclick="stepSearch(-1)">▲</button>
+        <button type="button" class="search-mini-btn" title="下一个" onclick="stepSearch(1)">▼</button>
+        <button type="button" class="search-mini-btn" title="清除" onclick="clearSearch()">✕</button>
+      </div>
+    </div>
+    <button type="button" class="top-btn" id="btn-font-size" onclick="toggleFontSize()" title="切换阅读字号">Aa 字号</button>
+    <button type="button" class="top-btn" onclick="window.print()" title="打印或另存为 PDF">🖨️ 导出 PDF</button>
+    <a href="/" class="top-btn primary">← 返回工作台</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="outline-sidebar" aria-label="文档目录">
+    <div class="sidebar-head">
+      <span>目录大纲</span>
+      <span style="font-weight:400;">7 章节</span>
+    </div>
+    <nav class="outline-nav" id="outline-nav"></nav>
+    <div class="sidebar-foot">
+      <a href="#sec-apikey" class="quick-shortcut">
+        <span>🔑 领取 2000 万免费 Tokens</span>
+        <span>→</span>
+      </a>
+      <a href="/static/%E7%94%B3%E8%AF%B7%E6%99%BA%E8%B0%B1API_Key%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C.docx" download="申请智谱API_Key操作手册.docx" class="quick-shortcut">
+        <span>📄 下载 API Key 手册 (Word)</span>
+        <span>↓</span>
+      </a>
+      <a href="#sec-templates" class="quick-shortcut">
+        <span>🎨 6 套 HTML 模版速查</span>
+        <span>→</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="doc-stage">
+    <div class="doc-cover" aria-hidden="true"></div>
+    <article class="doc-container" id="doc-article">
+      <div class="doc-hero-icon" aria-hidden="true">📘</div>
+      <h1 class="doc-title">录音助手 · 全功能操作指南</h1>
+      <p class="doc-subtitle">从 1 分钟免费申请 API Key 到实时录音转写、6 套交互式 HTML 报告、本地常用文件库与双路线 AI 协作</p>
+
+      <div class="doc-meta-bar">
+        <span class="doc-meta-item">👤 适用对象：全员通用</span>
+        <span class="doc-meta-item">🗓️ 更新日期：2026-12-12</span>
+        <span class="doc-meta-item">🔒 运行模式：本地数据存储 · 云端大模型分析</span>
+        <span class="doc-meta-item">⏱️ 预计阅读：5 分钟</span>
+      </div>
+
+      <div class="doc-tags">
+        <span class="doc-tag green"># 零门槛上手</span>
+        <span class="doc-tag blue"># 智谱 API Key 申请手册</span>
+        <span class="doc-tag"># 6 套 HTML 报告模版</span>
+        <span class="doc-tag"># 常用文件库</span>
+        <span class="doc-tag"># 双路线 AI 协作</span>
+      </div>
+
+      <div class="doc-body" id="doc-body">
+
+        <!-- CHAPTER 1 -->
+        <section id="sec-overview">
+          <h1 data-outline="一、产品总览与界面布局">一、产品总览与界面布局</h1>
+          <p><strong>录音助手</strong>是一套本地运行的智能语音纪要与知识管理工作台。所有录音音频、逐字稿、纪要、HTML 报告及常用办公文档均保存在你的本机目录中，随时离线翻阅，需要 AI 深度整理或问答时再按需调用大模型。</p>
+
+          <div class="card-grid">
+            <div class="feat-card">
+              <div class="feat-card-head">🎙️ 实时录音与毫秒级转写</div>
+              <p>支持系统麦克风直录、在线录音与外部音频批量导入；边说边流式出字、自动标点，并支持录完自动区分说话人与声纹认人。</p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-card-head">🌐 四大交付物一键产出</div>
+              <p>每场会议自动生成结构化 AI 纪要、交互式离线 HTML 报告（6 套原型模版）、带时间戳逐字稿与可导出 XMind 的思维导图。</p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-card-head">📂 常用文件轻量资料库</div>
+              <p>支持直接上传 Word（含原位图文表格）、PDF（内嵌预览）、Excel/CSV、PPT 与图片，纯文档阅读模式清爽无干扰。</p>
+            </div>
+            <div class="feat-card">
+              <div class="feat-card-head">🤖 双路线 AI 协作与待办中心</div>
+              <p>右侧协作区既可严格基于会议/文档溯源作答，也可直接咨询通用业务与方法论；待办中心跨会议聚合所有行动项。</p>
+            </div>
+          </div>
+
+          <h2 id="sec-layout" data-outline-sub="三栏工作台布局导览">三栏工作台布局导览</h2>
+          <ul>
+            <li><strong>左侧导航栏</strong>：顶部提供 <span class="ui-chip">开启实时记录</span>、<span class="ui-chip">导入</span> 与 <span class="ui-chip">声纹</span> 快捷入口；中部按类型（全部文件、收藏纪要、现场录音、HTML 报告、文档资料、待办中心）及自定义分组（会议与调研 / 知识与底稿 / 常用文件库）分类管理；左下角显示当前启用的大模型状态，点击可一键切换模型。</li>
+            <li><strong>中间主工作区</strong>：在首页展示文件列表与全文检索框；进入具体记录后，切换查看 <span class="ui-chip">AI 纪要</span> / <span class="ui-chip">文档正文</span>、<span class="ui-chip">HTML 报告</span>、<span class="ui-chip">逐字稿</span>、<span class="ui-chip">思维导图</span> 和 <span class="ui-chip">笔记随记</span>，支持点击 <span class="ui-chip">对照逐字稿</span> 同屏核对。</li>
+            <li><strong>右侧协作区</strong>：打开任意记录后自动挂载上下文，提供快捷指令按钮，并可随时在底部切换知识范围（当前记录 / 当前分组 / 全部记录）。</li>
+          </ul>
+        </section>
+
+        <!-- CHAPTER 2 -->
+        <section id="sec-apikey">
+          <h1 data-outline="二、申请与接入智谱 API Key">二、申请与接入智谱 API Key（2000 万免费 Tokens）</h1>
+          <p>首次使用 AI 智能纪要、HTML 报告生成或协作区问答前，需要先配置一个大模型 API Key。推荐优先使用<strong>智谱开放平台（BigModel）</strong>：注册实名即可领取大额免费资源包，且 <code>GLM-5.3-Flash</code> 模型长期免费、无总额度限制。</p>
+
+          <div class="callout green">
+            <div class="callout-ico">🎁</div>
+            <div class="callout-body">
+              <div class="callout-title">新用户专属福利：2000 万 Tokens 免费大礼包</div>
+              <div>通过下方邀请链接注册智谱开放平台，并完成 1 分钟实名认证，礼包立即到账。可在控制台 <span class="ui-chip">财务</span> → <span class="ui-chip">资源包管理</span> → <span class="ui-chip">我的资源包</span> 中查看明细。</div>
+              <div class="link-box">
+                <a id="zhipu-invite-link" class="link-box-url" target="_blank" rel="noopener noreferrer">正在加载邀请链接...</a>
+                <div class="link-box-actions">
+                  <button type="button" class="mini-btn" onclick="copyInviteUrl()">📋 复制链接</button>
+                  <a href="/static/%E7%94%B3%E8%AF%B7%E6%99%BA%E8%B0%B1API_Key%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C.docx" download="申请智谱API_Key操作手册.docx" class="mini-btn">📄 下载 Word 版</a>
+                  <a id="zhipu-invite-btn" class="mini-btn solid" target="_blank" rel="noopener noreferrer">前往领取 ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <figure class="doc-figure qr">
+            <img src="/static/manual_assets/apikey_01_invite_qr.png" alt="图 1：微信扫码或点击邀请链接注册并实名认证，额外获赠 2000 万 Tokens 礼包" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+            <figcaption>图 1：微信扫码或点击邀请链接注册并实名认证，立得 2000 万 Tokens 礼包（点击图片可放大）</figcaption>
+          </figure>
+
+          <h2 id="sec-apikey-steps" data-outline-sub="四步完成申请与接入">四步完成申请与接入</h2>
+          <div class="step-list">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <div class="step-title">注册智谱开放平台并完成实名认证</div>
+                <p>点击上方邀请链接或扫码完成手机号注册，按提示完成 1 分钟个人实名认证。认证通过后，新用户免费资源包（含 2000 万 Tokens 礼包及免费额度）自动发放至账号，可在 <span class="ui-chip">财务</span> → <span class="ui-chip">资源包管理</span> → <span class="ui-chip">我的资源包</span> 中查看。</p>
+                <figure class="doc-figure">
+                  <img src="/static/manual_assets/apikey_02_resource_pack.png" alt="图 2：新用户实名认证后到账的免费资源包与 Token 量" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+                  <figcaption>图 2：新用户实名认证后自动到账的资源包与 Token 额度</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <div class="step-title">创建 1 个通用的 API Key</div>
+                <p>登录控制台后，在首页旗舰模型卡片（如 <code>GLM-5.4</code> / <code>GLM-5.3-Flash</code>）点击 <span class="ui-chip">API接入</span>，或在左侧导航栏进入 <span class="ui-chip">API Key</span> 管理页，点击添加新的 API Key，输入易于识别的名称（例如 <code>录音助手</code> 或 <code>测试</code>）并点击确认。</p>
+                <p style="color:var(--text-2);font-size:13.5px;">💡 <strong>只需创建 1 个 Key</strong>：智谱开放平台的同一个 API Key 可通用调用全系列 GLM 模型（如 <code>GLM-5.3-Flash</code>、<code>GLM-5.4</code>、识图模型等），无需为每个模型重复创建。</p>
+                <figure class="doc-figure">
+                  <img src="/static/manual_assets/apikey_03_api_entry.png" alt="图 3：在智谱控制台旗舰模型卡片点击 API接入" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+                  <figcaption>图 3：在控制台首页点击旗舰模型卡片的「API接入」</figcaption>
+                </figure>
+                <figure class="doc-figure">
+                  <img src="/static/manual_assets/apikey_04_create_key.png" alt="图 4：新建 API Key 并输入名称" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+                  <figcaption>图 4：输入名称（如“测试”或“录音助手”）后点击确定</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <div class="step-title">立即复制并妥善保存 Key</div>
+                <p>创建成功后页面会展示完整的 API Key，请立即点击 <span class="ui-chip">复制</span> 并保存到个人文档方便后续查看。出于安全策略，平台仅在创建当次完整显示，关闭弹窗后无法再次查看明文（若遗忘可随时新建一个替换）。</p>
+                <figure class="doc-figure">
+                  <img src="/static/manual_assets/apikey_05_copy_key.png" alt="图 5：复制并妥善保存您的 API Key" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+                  <figcaption>图 5：点击「复制」妥善保存您的 API Key（仅完整显示一次）</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <div class="step-title">粘贴到录音助手并点击「测试连接」</div>
+                <p>回到录音助手，点击左上角齿轮图标或左下角模型栏的 <span class="ui-chip">设置 ›</span> 打开 <span class="ui-chip">模型配置与用量管理</span>：</p>
+                <ol style="margin:6px 0 4px 18px;">
+                  <li>供应商选择 <strong>智谱开放平台</strong>，模型默认推荐 <code>GLM-5.3-Flash</code>（免费且无总额度上限）；</li>
+                  <li>将刚才复制的密钥粘贴到 <span class="ui-chip">API Key</span> 输入框；</li>
+                  <li>点击右侧 <span class="ui-chip">测试连接</span>，看到绿色提示 <code>连接成功 · 耗时 xxxms · 模型 GLM-5.3-Flash 响应正常</code>；</li>
+                  <li>点击右下角 <span class="ui-chip">保存并启用</span> 即可立即开始使用全部 AI 功能。</li>
+                </ol>
+                <figure class="doc-figure">
+                  <img src="/static/manual_assets/apikey_06_config_modal.png" alt="图 6：在录音助手中打开模型配置与用量管理" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+                  <figcaption>图 6：打开「模型配置与用量管理」，供应商选智谱开放平台</figcaption>
+                </figure>
+                <figure class="doc-figure">
+                  <img src="/static/manual_assets/apikey_07_test_success.png" alt="图 7：输入 API Key 点击测试连接并显示连接成功" loading="lazy" onclick="openLightbox(this.src, this.alt)" />
+                  <figcaption>图 7：输入 API Key 点击「测试连接」，显示绿色连接成功即表示已接入大模型</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <h2 id="sec-multi-model" data-outline-sub="多模型管理与快捷切换">多模型管理与快捷切换</h2>
+          <p>工作台支持同时配置智谱、DeepSeek、Kimi、通义千问、OpenAI 及本地 Ollama 等多个模型：</p>
+          <ul>
+            <li><strong>一键切换模型</strong>：点击左下角模型胶囊或协作区输入框底部的模型按钮，无需打开设置弹窗即可秒切模型（例如日常用 <code>GLM-5.3-Flash</code>，复杂报告切换深度推理模型）。</li>
+            <li><strong>同供应商 Key 复用</strong>：同一供应商只需填写一次 API Key，切换该供应商下的其他模型时会自动复用，并支持点击 <span class="ui-chip">↻ 获取可用模型</span> 拉取账号最新模型列表。</li>
+            <li><strong>本地用量统计</strong>：在配置窗口的「额度与用量」卡片中，可实时查看各模型今日及累计调用次数与 Token 消耗。</li>
+          </ul>
+        </section>
+
+        <!-- CHAPTER 3 -->
+        <section id="sec-recording">
+          <h1 data-outline="三、实时录音、流式转写与 8 秒提醒">三、实时录音、流式转写与 8 秒模版提醒</h1>
+          <p>点击左侧红色按钮 <span class="ui-chip">● 开启实时记录</span> 进入全屏录音工作台，顶部提供三种采集模式，适配现场会议、线上会议与历史音频导入。</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>模式</th>
+                  <th>适用场景</th>
+                  <th>核心特点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>🎙️ 系统麦克风</strong> <span class="badge green">推荐</span></td>
+                  <td>现场访谈、长时间会议、日常沟通</td>
+                  <td>直连系统底层收音，不受浏览器休眠影响；系统端侧引擎实现<strong>毫秒级逐字流式出字</strong>与自动标点，支持自定义专业热词。</td>
+                </tr>
+                <tr>
+                  <td><strong>在线录音</strong></td>
+                  <td>轻量短会、需要暂停/继续的场景</td>
+                  <td>支持暂停与继续、音量波形监控与防息屏保护；录音中可随时切回首页查看其他资料，顶部悬浮条会持续提示录音时长。</td>
+                </tr>
+                <tr>
+                  <td><strong>语音备忘录 / 外部软件</strong></td>
+                  <td>手机/电脑语音备忘录、腾讯会议录屏</td>
+                  <td>一键扫描并同步本机语音备忘录，或直接点击 <span class="ui-chip">📥 导入录音</span> 批量拖入 <code>.m4a</code> / <code>.mp3</code> / <code>.wav</code> / <code>.mp4</code> 文件。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="sec-rec-tips" data-outline-sub="现场随手笔记、贴图识图与实时洞察">现场随手笔记、贴图识图与实时洞察</h2>
+          <ul>
+            <li><strong>专业热词防错字</strong>：在系统麦克风模式下，可在「专业热词」输入框填写人名、项目代号或行业术语（逗号分隔），系统自动记忆并在下次录音时生效。</li>
+            <li><strong>随手笔记 + 截图识图</strong>：录音右侧可随时记录重点，点击 <span class="ui-chip">⏱ 插入时间</span> 标记时间戳；直接按 <span class="kbd-chip">Cmd + V</span> 粘贴 PPT 或白板截图，结束录音后自动归档并调用视觉模型提取图中文字要点。</li>
+            <li><strong>边录边问（现场助手）</strong>：切换到右侧 <span class="ui-chip">现场助手</span> 标签，点击 <span class="ui-chip">✨ 一键实时洞察</span>，AI 会基于当前已录内容即时提炼追问方向与遗漏风险。</li>
+          </ul>
+
+          <h2 id="sec-rec-8s" data-outline-sub="结束录音后的 8 秒 HTML 模版选择提醒">结束录音后的 8 秒 HTML 模版选择提醒</h2>
+          <div class="callout blue">
+            <div class="callout-ico">⏱️</div>
+            <div class="callout-body">
+              <div class="callout-title">自动识别优先，随时手动指定</div>
+              <div>点击 <span class="ui-chip">⏹ 结束并保存转写</span> 后，录音会立即秒存并在后台启动转写与 AI 分析，同时右下角会弹出一个<strong>非阻塞的 8 秒倒计时模版卡片</strong>：
+                <br>• 如果你想为本场会议指定特定版式（如「培训实操 · SOP 手册」或「方案评审 · 对比矩阵」），直接点选即可；
+                <br>• 鼠标悬停在卡片上会自动暂停倒计时，方便从容选择；
+                <br>• 若不操作，8 秒后卡片自动收起，系统默认按会议标题与内容特征<strong>自动匹配最合适的原型模版</strong>。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 4 -->
+        <section id="sec-templates">
+          <h1 data-outline="四、四大交付物与 6 套 HTML 模版">四、四大交付物与 6 套 HTML 报告模版</h1>
+          <p>每条录音处理完成后，工作台都会在详情页为你自动配齐四套可交互成果，支持一键导出 Word（<code>.docx</code>）、Markdown（<code>.md</code>）、XMind 导图（<code>.mm</code>）或离线单页 HTML 分享给同事。</p>
+
+          <h2 id="sec-4-deliverables" data-outline-sub="详情页五大标签页一览">详情页五大标签页一览</h2>
+          <ul>
+            <li><strong>AI 纪要</strong>：支持点击 <span class="ui-chip">＋</span> 叠加多种纪要视角（高效纪要、调研访谈、项目推进、高层汇报摘要）且互不覆盖；正文中所有 <code>[MM:SS]</code> 时间戳均可点击，瞬间跳转音频原声并弹出原话对照条。</li>
+            <li><strong>HTML 报告</strong>：零外链纯离线单页网页，支持 <span class="ui-chip">↗ 新窗口全屏</span> 演示，也可点击 <span class="ui-chip">📎 追加挂载</span> 把外部已有的 HTML 报告、ZIP 包或 PDF/PPT 附件统一归档到同一条记录中。</li>
+            <li><strong>逐字稿</strong>：清晰标注每位说话人与时间点；点击说话人姓名可<strong>全局批量改名</strong>，点击单段右侧按钮可<strong>换说话人</strong>或<strong>双击原地修改错别字</strong>；看纪要时可点击右上角 <span class="ui-chip">对照逐字稿</span> 同屏双栏核对。</li>
+            <li><strong>思维导图</strong>：支持 <span class="ui-chip">↔ 双向导图</span> 与 <span class="ui-chip">→ 逻辑树图</span> 一键切换、节点折叠/展开、滚轮缩放与一键导出 SVG / XMind 文件。</li>
+            <li><strong>笔记随记</strong>：实时自动保存，同样支持粘贴截图与 AI 识图。</li>
+          </ul>
+
+          <h2 id="sec-6-archetypes" data-outline-sub="6 套 HTML 报告原型模版（自动路由 + 手动指定）">6 套 HTML 报告原型模版（自动路由 + 手动指定）</h2>
+          <p>在 <span class="ui-chip">HTML 报告</span> 工具栏左侧，默认显示 <strong>模版：自动（xxx）</strong>。系统会根据会议标题与内容一级规则自动匹配以下 6 套交互原型；你也可以随时在下拉框手动切换任意一套后点击 <span class="ui-chip">↻ 重新生成 HTML</span>：</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>原型模版</th>
+                  <th>自动匹配典型标题/场景</th>
+                  <th>页面核心交互与模块</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>调研访谈 · 三级流程图</strong></td>
+                  <td>调研、访谈、需求梳理、业务流程现状</td>
+                  <td>L1/L2/L3 三级泳道交互流程图、节点点击详情、核心痛点归因与需求清单。</td>
+                </tr>
+                <tr>
+                  <td><strong>项目例会 · 行动看板</strong></td>
+                  <td>周例会、项目推进会、进度同步、复盘会</td>
+                  <td>会议核心结论、项目里程碑进度条、按负责人/优先级分组的行动看板。</td>
+                </tr>
+                <tr>
+                  <td><strong>专项沟通 · 双栏对齐</strong></td>
+                  <td>跨部门沟通、对齐会、协调会、商务洽谈</td>
+                  <td>双方核心诉求双栏对照、已达成共识与待决分歧高亮、后续协同计划。</td>
+                </tr>
+                <tr>
+                  <td><strong>培训实操 · SOP 手册</strong></td>
+                  <td>系统培训、操作讲解、新人带教、实操演示</td>
+                  <td>分步操作 SOP 卡片、系统菜单路径高亮、避坑注意事项与速查要点。</td>
+                </tr>
+                <tr>
+                  <td><strong>方案评审 · 对比矩阵</strong></td>
+                  <td>方案评审、技术选型、架构讨论、报价对比</td>
+                  <td>多方案多维度对比矩阵、优缺点分析、风险提示与最终评审决议。</td>
+                </tr>
+                <tr>
+                  <td><strong>工作底稿 · 口径速查</strong></td>
+                  <td>口径讨论、规则梳理、财务/制度底稿</td>
+                  <td>统一业务口径定义、规则速查表、边界条件与异常场景处理指引。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout purple">
+            <div class="callout-ico">🎨</div>
+            <div class="callout-body">
+              <div class="callout-title">进阶用法：自定义排版与后台流式运行</div>
+              <div>如果需要特殊风格（例如“深蓝金融高管一页纸”“突出成本与风险红绿灯”），点击 <span class="ui-chip">🎨 自定义排版</span> 输入自然语言要求即可。所有 AI 分析与 HTML 生成均在<strong>后台流式持续运行</strong>，切换页面或关闭网页也不会中断；如需中止，点击顶部进度条右侧的 <span class="ui-chip">■ 停止</span> 即可随时取消。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 5 -->
+        <section id="sec-doclib">
+          <h1 data-outline="五、常用文件库与轻量本地资料库">五、常用文件库与轻量本地资料库</h1>
+          <p>除了会议录音，工作台还内置了轻量级本地文档库，方便把日常高频查阅的操作手册、制度规范、报表模板与 PDF 资料统一归档，既能直接在线阅读，也能随时让右侧 AI 帮你提炼要点。</p>
+
+          <h2 id="sec-doc-formats" data-outline-sub="支持格式与纯文档阅读模式">支持格式与纯文档阅读模式</h2>
+          <p>在左侧点击 <span class="ui-chip">文档资料</span> 或进入 <span class="ui-chip">常用文件库</span> 分组后，页面右上角会出现绿色的 <span class="ui-chip">+ 上传常用文件</span> 按钮，支持一次多选直接上传：</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>文件类型</th>
+                  <th>支持后缀</th>
+                  <th>工作台内展示方式</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Word 文档</strong></td>
+                  <td><code>.docx</code> / <code>.doc</code></td>
+                  <td>按原文段落、表格与<strong>内嵌截图</strong>的真实顺序原位还原展示；点击任意图片可在新窗口高清查看大图。</td>
+                </tr>
+                <tr>
+                  <td><strong>PDF 文档</strong></td>
+                  <td><code>.pdf</code></td>
+                  <td>正文区直接内嵌原生 PDF 预览器流畅翻页，同时自动提取全文纳入首页检索与 AI 问答上下文。</td>
+                </tr>
+                <tr>
+                  <td><strong>Excel 表格</strong></td>
+                  <td><code>.xlsx</code> / <code>.csv</code></td>
+                  <td>自动按工作表（Sheet）拆分并转换为清晰表格展示，方便快速查阅数据口径。</td>
+                </tr>
+                <tr>
+                  <td><strong>PPT / 文本 / 图片</strong></td>
+                  <td><code>.pptx</code> / <code>.md</code> / <code>.txt</code> / <code>.png</code> / <code>.jpg</code></td>
+                  <td>PPT 自动提取逐页大纲，Markdown 渲染排版，图片直接高清原图预览。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="sec-doc-actions" data-outline-sub="纯文档模式快捷操作">纯文档模式快捷操作</h2>
+          <p>打开上传的文档时，系统会自动切换为<strong>纯文档阅读模式</strong>（隐藏录音播放器、逐字稿和会议纪要模板条，专注阅读），并在顶部工具条提供四个实用操作：</p>
+          <ul>
+            <li><span class="ui-chip">📂 本机打开</span>：一键调用电脑默认软件（如 Word、Excel、预览）直接编辑原文件。</li>
+            <li><span class="ui-chip">🔄 更新文件</span>：修改完新版文档后一键覆盖上传，<strong>自动保留原有的标签、笔记随记和 AI 对话记录</strong>，不产生重复条目。</li>
+            <li><span class="ui-chip">✨ AI 提炼要点</span>：自动触发右侧「文档阅读助手」（提供提炼要点 / 操作步骤 / 注意事项 / 生成速查表 4 个文档专属快捷指令）。</li>
+            <li><span class="ui-chip">⬇ 下载</span> / <span class="ui-chip">📋 复制</span>：快速复制纯文本或下载原文件分享。</li>
+          </ul>
+        </section>
+
+        <!-- CHAPTER 6 -->
+        <section id="sec-ai-collab">
+          <h1 data-outline="六、双路线 AI 协作、待办中心与声纹库">六、双路线 AI 协作区、跨会议对话与待办中心</h1>
+
+          <h2 id="sec-dual-route" data-outline-sub="双路线智能对话机制">双路线智能对话机制</h2>
+          <p>工作台内所有 AI 问答（右侧协作区、左侧跨会议 AI 对话、现场助手）均采用<strong>双路线智能识别</strong>：</p>
+          <ul>
+            <li><strong>路线 A（查会议 / 查文档）</strong>：当你询问会议讨论细节、业务流程、待办分工或文档条款时，AI 严格基于当前挂载的原文作答，并标注 <code>[MM:SS]</code> 时间戳供点击回听核验。</li>
+            <li><strong>路线 B（通用咨询与方法论）</strong>：当你直接询问行业知识、公式写法、邮件措辞润色或工具用法时，AI 会自然专业地为你解答，不再机械回复“会议中未讨论过”。</li>
+          </ul>
+
+          <h2 id="sec-cross-chat" data-outline-sub="跨会议 AI 对话中心">跨会议 AI 对话中心</h2>
+          <p>点击左侧 <span class="ui-chip">✨ AI 对话</span> 可新建多轮跨会议会话。点击输入框左下角 <span class="ui-chip">＋ 挂载文件 / 分组</span>，可精准勾选某几场调研或整个分组（例如一键挂载本周 5 场会议生成工作周报、汇总高频痛点或对比多场决策分歧）；不手动挂载时会自动检索全库最相关记录。</p>
+
+          <h2 id="sec-todos-vp" data-outline-sub="待办中心、声纹库与高效整理">待办中心、个人声纹库与高效整理</h2>
+          <ul>
+            <li><strong>待办中心</strong>：自动聚合所有会议提炼出的待办事项，支持按负责人、优先级和未完成状态筛选；在这里勾选完成后，原会议纪要中的待办清单会实时同步更新。</li>
+            <li><strong>个人声纹库（本地离线）</strong>：点击左侧 <span class="ui-chip">声纹</span>，为自己或常用参会人录制 8 秒语音样本（或导入一段音频）。以后转写区分说话人时将自动匹配声纹并直接标出真实姓名。</li>
+            <li><strong>拖拽归类、批量整理与合并</strong>：首页列表支持直接将记录拖拽到左侧任意分组；右键点击记录可重命名、追加挂载或<strong>合并同类会议记录</strong>（将两场相关录音的逐字稿、纪要与 HTML 合并到同一条）；点击 <span class="ui-chip">✨ AI 整理</span> 可自动扫描未归类、无标签记录并批量归档。</li>
+          </ul>
+        </section>
+
+        <!-- CHAPTER 7 -->
+        <section id="sec-faq">
+          <h1 data-outline="七、常见问题与快速排查">七、常见问题与快速排查</h1>
+          <p>点击下方问题标题即可展开查看排查步骤：</p>
+
+          <div class="toggle-list">
+            <details class="feishu-toggle" open>
+              <summary><span class="toggle-arrow">▶</span>刚更新完功能或页面显示异常，怎么快速刷新？</summary>
+              <div class="toggle-body">
+                <p>在浏览器中按 <span class="kbd-chip">Cmd + R</span>（或强制刷新 <span class="kbd-chip">Cmd + Shift + R</span>）即可加载最新前端资源。后台服务更新后重新双击「会议纪要工作台」图标即可自动生效。</p>
+              </div>
+            </details>
+
+            <details class="feishu-toggle">
+              <summary><span class="toggle-arrow">▶</span>API Key 点击「测试连接」失败怎么办？</summary>
+              <div class="toggle-body">
+                <p>请按顺序检查：1) 复制 Key 时前后是否多出了空格或换行；2) 智谱账号是否已完成 1 分钟实名认证；3) 模型名称是否选择了账号有权限的模型（推荐先用免费且无额度上限的 <code>GLM-5.3-Flash</code> 测试）。</p>
+              </div>
+            </details>
+
+            <details class="feishu-toggle">
+              <summary><span class="toggle-arrow">▶</span>生成的 HTML 报告不是我想要的模版，怎么重新调整？</summary>
+              <div class="toggle-body">
+                <p>打开该记录的 <span class="ui-chip">HTML 报告</span> 标签页，在工具栏下拉框中把「模版：自动」手动切换为你需要的那一套（共 6 套原型可选），然后点击 <span class="ui-chip">↻ 重新生成 HTML</span> 即可。如果想自定义配色、栏目或布局，点击旁边的 <span class="ui-chip">🎨 自定义排版</span> 直接用自然语言提要求。</p>
+              </div>
+            </details>
+
+            <details class="feishu-toggle">
+              <summary><span class="toggle-arrow">▶</span>点击「重新生成」后需要一直停留在当前页面等吗？</summary>
+              <div class="toggle-body">
+                <p>不需要。AI 纪要生成与 HTML 报告生成都在本地后台异步流式执行，你可以随时切换查看其他会议、继续录音，甚至关闭浏览器标签页，任务都会在后台持续完成。如果想中途取消，点击顶部进度条右侧的 <span class="ui-chip">■ 停止</span> 即可。</p>
+              </div>
+            </details>
+
+            <details class="feishu-toggle">
+              <summary><span class="toggle-arrow">▶</span>以前上传的 Word 文档里图片没显示出来怎么处理？</summary>
+              <div class="toggle-body">
+                <p>早期导入的 Word 记录可能尚未提取内嵌图片。打开该文档后，点击顶部工具栏的 <span class="ui-chip">🔄 更新文件</span> 重新选中原 <code>.docx</code> 文件覆盖一次，系统就会自动提取全部内嵌图片并按原文顺序展示，同时保留你原有的标签和笔记。</p>
+              </div>
+            </details>
+
+            <details class="feishu-toggle">
+              <summary><span class="toggle-arrow">▶</span>系统麦克风录音时没有出字或没有收音电平？</summary>
+              <div class="toggle-body">
+                <p>请先确认：1) 在录音页「麦克风设备」下拉框中选择正确的输入麦克风（若插了耳机或外接麦，可点 <span class="ui-chip">↻ 刷新设备</span>）；2) 检查电脑系统设置 → 隐私与安全性中，已允许麦克风与语音识别权限。</p>
+              </div>
+            </details>
+
+            <details class="feishu-toggle">
+              <summary><span class="toggle-arrow">▶</span>怎么把会议成果分享给没有装软件的同事？</summary>
+              <div class="toggle-body">
+                <p>有两种最便捷的方式：1) 点击详情页右上角 <span class="ui-chip">导出 ▾</span>，直接导出 Word（<code>.docx</code>）、Markdown 或 XMind 导图（<code>.mm</code>）；2) 在 <span class="ui-chip">HTML 报告</span> 页点击 <span class="ui-chip">↗ 新窗口全屏</span> 后按 <span class="kbd-chip">Cmd + S</span> 保存为单个离线 HTML 文件，同事在任意浏览器双击即可完整交互查看，无需联网。</p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <footer class="doc-footer">
+          <span>录音助手 · 本地知识与会议纪要工作台</span>
+          <a href="/" class="mini-btn solid">← 返回录音助手工作台</a>
+        </footer>
+      </div>
+    </article>
+  </main>
+</div>
+
+<button type="button" class="back-top-btn" id="back-top-btn" title="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const INVITE_URL = ['https', '://www.bigmodel.cn/invite?icode=8X4tTY9a8bKnSopPqCAW3lwpqjqOwPB5EXW6OL4DgqY%3D'].join('');
+
+  const inviteLinkEl = document.getElementById('zhipu-invite-link');
+  const inviteBtnEl = document.getElementById('zhipu-invite-btn');
+  if (inviteLinkEl) {
+    inviteLinkEl.href = INVITE_URL;
+    inviteLinkEl.textContent = INVITE_URL;
+  }
+  if (inviteBtnEl) {
+    inviteBtnEl.href = INVITE_URL;
+  }
+
+  window.showToast = function (msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  };
+
+  window.copyInviteUrl = async function () {
+    try {
+      await navigator.clipboard.writeText(INVITE_URL);
+      showToast('已复制智谱 2000 万 Tokens 邀请注册链接');
+    } catch (_) {
+      showToast('复制失败，请直接点击「前往领取」');
+    }
+  };
+
+  window.toggleOutlineSidebar = function () {
+    if (window.innerWidth <= 920) {
+      document.body.classList.toggle('mobile-nav-open');
+    } else {
+      document.body.classList.toggle('sidebar-collapsed');
+    }
+  };
+
+  window.toggleFontSize = function () {
+    const lg = document.body.classList.toggle('font-lg');
+    const btn = document.getElementById('btn-font-size');
+    if (btn) btn.textContent = lg ? 'Aa 大字' : 'Aa 字号';
+    showToast(lg ? '已切换为大号阅读字号' : '已恢复标准阅读字号');
+  };
+
+  // Build hierarchical Feishu-style outline from headings
+  const outlineNav = document.getElementById('outline-nav');
+  const docBody = document.getElementById('doc-body');
+  const trackedHeadings = [];
+
+  if (outlineNav && docBody) {
+    const sections = docBody.querySelectorAll('section[id]');
+    let html = '';
+    sections.forEach(sec => {
+      const h1 = sec.querySelector('h1[data-outline]');
+      if (!h1) return;
+      const secId = sec.id;
+      trackedHeadings.push({ id: secId, el: sec });
+      html += `<div class="outline-group">`;
+      html += `<a class="outline-h1" data-target="${secId}" href="#${secId}">${h1.getAttribute('data-outline')}</a>`;
+      const subs = sec.querySelectorAll('h2[data-outline-sub]');
+      subs.forEach(h2 => {
+        if (!h2.id) return;
+        trackedHeadings.push({ id: h2.id, el: h2 });
+        html += `<a class="outline-h2" data-target="${h2.id}" href="#${h2.id}">${h2.getAttribute('data-outline-sub')}</a>`;
+      });
+      html += `</div>`;
+    });
+    outlineNav.innerHTML = html;
+
+    outlineNav.querySelectorAll('a[data-target]').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth <= 920) {
+          document.body.classList.remove('mobile-nav-open');
+        }
+      });
+    });
+  }
+
+  // Scroll spy & reading progress
+  function updateScrollUI() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+    const bar = document.getElementById('read-progress');
+    if (bar) bar.style.width = pct.toFixed(1) + '%';
+
+    const topBtn = document.getElementById('back-top-btn');
+    if (topBtn) topBtn.classList.toggle('show', scrollTop > 360);
+
+    let activeId = trackedHeadings.length ? trackedHeadings[0].id : '';
+    const offset = 110;
+    for (let i = 0; i < trackedHeadings.length; i++) {
+      const rect = trackedHeadings[i].el.getBoundingClientRect();
+      if (rect.top <= offset) {
+        activeId = trackedHeadings[i].id;
+      } else {
+        break;
+      }
+    }
+    if (outlineNav && activeId) {
+      outlineNav.querySelectorAll('a[data-target]').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('data-target') === activeId);
+      });
+    }
+  }
+
+  window.addEventListener('scroll', updateScrollUI, { passive: true });
+  updateScrollUI();
+
+  // Live in-page search with Cmd+K
+  const searchInput = document.getElementById('doc-search');
+  const searchKbd = document.getElementById('search-kbd');
+  const searchNav = document.getElementById('search-nav');
+  const searchCount = document.getElementById('search-count');
+  let searchMarks = [];
+  let searchIdx = -1;
+
+  function unwrapMarks() {
+    if (!docBody) return;
+    docBody.querySelectorAll('mark.search-hit').forEach(m => {
+      const parent = m.parentNode;
+      if (!parent) return;
+      parent.replaceChild(document.createTextNode(m.textContent || ''), m);
+      parent.normalize();
+    });
+    searchMarks = [];
+    searchIdx = -1;
+  }
+
+  function highlightQuery(q) {
+    unwrapMarks();
+    const term = String(q || '').trim();
+    if (!term) {
+      if (searchNav) searchNav.classList.remove('active');
+      if (searchKbd) searchKbd.style.display = '';
+      return;
+    }
+    if (searchKbd) searchKbd.style.display = 'none';
+    if (searchNav) searchNav.classList.add('active');
+
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped, 'gi');
+    const walker = document.createTreeWalker(docBody, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const tag = node.parentElement ? node.parentElement.tagName : '';
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'BUTTON') return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    nodes.forEach(textNode => {
+      const val = textNode.nodeValue;
+      if (!re.test(val)) return;
+      re.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      let match;
+      while ((match = re.exec(val)) !== null) {
+        if (match.index > last) {
+          frag.appendChild(document.createTextNode(val.slice(last, match.index)));
+        }
+        const mark = document.createElement('mark');
+        mark.className = 'search-hit';
+        mark.textContent = match[0];
+        frag.appendChild(mark);
+        searchMarks.push(mark);
+        last = match.index + match[0].length;
+      }
+      if (last < val.length) {
+        frag.appendChild(document.createTextNode(val.slice(last)));
+      }
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    if (searchMarks.length) {
+      searchIdx = 0;
+      focusSearchHit(0);
+    } else if (searchCount) {
+      searchCount.textContent = '0/0';
+    }
+  }
+
+  function focusSearchHit(idx) {
+    if (!searchMarks.length) return;
+    searchMarks.forEach(m => m.classList.remove('current'));
+    const safeIdx = ((idx % searchMarks.length) + searchMarks.length) % searchMarks.length;
+    searchIdx = safeIdx;
+    const hit = searchMarks[safeIdx];
+    hit.classList.add('current');
+    // Open parent <details> if match is inside a collapsed FAQ
+    const details = hit.closest('details');
+    if (details) details.open = true;
+    hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (searchCount) searchCount.textContent = `${safeIdx + 1}/${searchMarks.length}`;
+  }
+
+  window.stepSearch = function (delta) {
+    if (!searchMarks.length) return;
+    focusSearchHit(searchIdx + delta);
+  };
+
+  window.clearSearch = function () {
+    if (searchInput) searchInput.value = '';
+    unwrapMarks();
+    if (searchNav) searchNav.classList.remove('active');
+    if (searchKbd) searchKbd.style.display = '';
+  };
+
+  let searchTimer = null;
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => highlightQuery(searchInput.value), 160);
+    });
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        stepSearch(e.shiftKey ? -1 : 1);
+      } else if (e.key === 'Escape') {
+        clearSearch();
+        searchInput.blur();
+      }
+    });
+  }
+
+  window.openLightbox = function (src, alt) {
+    const lb = document.getElementById('img-lightbox');
+    const lbImg = document.getElementById('img-lightbox-img');
+    const lbCap = document.getElementById('img-lightbox-cap');
+    if (!lb || !lbImg) return;
+    lbImg.src = src;
+    lbImg.alt = alt || '';
+    if (lbCap) lbCap.textContent = alt || '';
+    lb.classList.add('open');
+  };
+
+  window.closeLightbox = function () {
+    const lb = document.getElementById('img-lightbox');
+    if (lb) lb.classList.remove('open');
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeLightbox();
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (searchInput) {
+        searchInput.focus();
+        searchInput.select();
+      }
+    }
+  });
+})();
+</script>
+<div class="img-lightbox" id="img-lightbox" onclick="closeLightbox()">
+  <img id="img-lightbox-img" src="" alt="大图预览" />
+  <div class="img-lightbox-cap" id="img-lightbox-cap"></div>
+</div>
+</body>
+</html>

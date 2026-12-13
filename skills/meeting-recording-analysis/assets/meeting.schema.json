@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "meeting-recording-analysis/assets/meeting.schema.json",
+  "title": "MeetingWorkbenchRecord",
+  "description": "4-in-1 会议录音分析结果数据契约（meeting.json）。约束：archetype、active_template 与 summaries 的键必须完全一致。",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "meeting_id",
+    "title",
+    "archetype",
+    "category",
+    "tags",
+    "abstract",
+    "chapters",
+    "summaries",
+    "active_template",
+    "action_items",
+    "segments",
+    "speaker_names",
+    "mindmap",
+    "html_entry",
+    "html_files",
+    "transcript_source",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "meeting_id": {
+      "type": "string",
+      "pattern": "^\\d{8}-[^\\s/\\\\:*?\"<>|]{1,20}(?:-\\d{2})?$",
+      "description": "格式 YYYYMMDD-<slug>（slug 取标题去标点前 20 字，冲突追加 -02/-03）"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "用户原标题（逐字保留）"
+    },
+    "archetype": {
+      "type": "string",
+      "enum": ["survey", "meeting", "comm", "training", "review", "workpaper"],
+      "description": "标题路由判定的 6 原型枚举值"
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "工作台展示分类名（如：调研访谈、项目例会、专项沟通、培训手册、工作底稿）"
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "abstract": {
+      "type": "string",
+      "minLength": 10,
+      "description": "80-150 字精华摘要"
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "start"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "start": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "summaries": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "survey": { "type": "string", "minLength": 1 },
+        "meeting": { "type": "string", "minLength": 1 },
+        "comm": { "type": "string", "minLength": 1 },
+        "training": { "type": "string", "minLength": 1 },
+        "review": { "type": "string", "minLength": 1 },
+        "workpaper": { "type": "string", "minLength": 1 }
+      }
+    },
+    "active_template": {
+      "type": "string",
+      "enum": ["survey", "meeting", "comm", "training", "review", "workpaper"],
+      "description": "必须与 archetype 一致"
+    },
+    "action_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task", "owner", "deadline", "priority", "done"],
+        "additionalProperties": false,
+        "properties": {
+          "task": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "deadline": { "type": "string", "minLength": 1 },
+          "priority": { "type": "string", "enum": ["高", "中", "低"] },
+          "done": { "type": "boolean" }
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "start", "end", "speaker", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "start": { "type": "number", "minimum": 0 },
+          "end": { "type": "number", "minimum": 0 },
+          "speaker": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "speaker_names": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "mindmap": {
+      "$ref": "#/definitions/mindmapNode"
+    },
+    "html_entry": {
+      "type": "string",
+      "pattern": "\\.html?$",
+      "description": "html_bundle 内的默认入口文件名"
+    },
+    "html_files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "\\.html?$"
+      }
+    },
+    "transcript_source": {
+      "type": "string",
+      "enum": ["cloud_asr", "imported_docx", "imported_srt", "chunk_estimated", "plain_text"],
+      "description": "转写来源与时间轴可信等级标识"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "definitions": {
+    "mindmapNode": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/mindmapNode" }
+        }
+      }
+    }
+  }
+}

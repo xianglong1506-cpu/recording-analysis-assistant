@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>录音助手 · 智能语音纪要</title>
+<link rel="stylesheet" href="/static/styles.css?v=20261213-1" />
+</head>
+<body>
+<div class="app-shell" id="app-shell">
+  <aside class="sidebar" id="app-sidebar">
+    <div class="brand-row">
+      <div class="brand-title">
+        <span class="brand-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </span>
+        <div class="brand-text-col">
+          <span>录音助手</span>
+          <small>AI Voice Assistant</small>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px;">
+        <button class="icon-btn" title="操作指南" onclick="showUserGuide()">
+          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="icon-btn" title="API 模型配置" onclick="openConfigModal()">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-toggle-sidebar" title="收起左侧边栏" onclick="toggleSidebar()">
+          <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-quick-actions">
+      <button class="sq-btn rec" id="btn-sidebar-record" onclick="openRecordView()">
+        <span class="sq-left"><span class="rec-dot-static"></span><span>开启实时记录</span></span>
+        <span style="font-size:11px;opacity:0.8;" id="sidebar-rec-badge">录音页</span>
+      </button>
+      <div class="sidebar-quick-row">
+        <button class="sq-btn" onclick="openUploadModal()" title="导入文件 / HTML / 文件夹">
+          <span class="sq-left"><svg class="ui-ico sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>导入</span></span>
+        </button>
+        <button class="sq-btn" onclick="openVoiceprintModal()" title="个人声纹库">
+          <span class="sq-left"><svg class="ui-ico sm" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg><span>声纹</span></span>
+          <span class="sq-tag" id="sidebar-vp-count">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-item" id="nav-ai-chat" onclick="showAiChatCenter()">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg><span class="label">AI 对话</span></div>
+    </div>
+    <div class="nav-item active" id="nav-home" onclick="showHome('全部')">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span class="label">全部文件</span></div>
+      <span class="nav-count" id="cnt-all">0</span>
+    </div>
+    <div class="nav-item" id="nav-starred" onclick="showHome('__starred__')">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="label">收藏纪要</span></div>
+      <span class="nav-count" id="cnt-starred">0</span>
+    </div>
+    <div class="nav-item" id="nav-type-audio" onclick="showHome('__type_audio__')">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span class="label">现场录音</span></div>
+      <span class="nav-count" id="cnt-audio">0</span>
+    </div>
+    <div class="nav-item" id="nav-type-html" onclick="showHome('__type_html__')">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="label">HTML 报告</span></div>
+      <span class="nav-count" id="cnt-html">0</span>
+    </div>
+    <div class="nav-item" id="nav-type-doc" onclick="showHome('__type_doc__')">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="label">文档资料</span></div>
+      <span class="nav-count" id="cnt-doc">0</span>
+    </div>
+    <div class="nav-item" id="nav-todos" onclick="showTodosCenter()">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg><span class="label">待办中心</span></div>
+      <span class="nav-count" id="cnt-todos">0</span>
+    </div>
+    <div class="nav-item" id="nav-guide" onclick="showUserGuide()">
+      <div class="nav-left"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/></svg><span class="label">操作指南</span></div>
+      <span class="nav-count" style="font-size:11px;">Wiki</span>
+    </div>
+
+    <div class="sidebar-group-divider" style="margin:6px 6px 2px;"></div>
+    <div class="sidebar-scroll" id="sidebar-categories"></div>
+
+    <div class="sidebar-footer">
+      <div class="api-pill" id="sidebar-api-pill" onclick="toggleModelQuickPopover(event, this)">
+        <span class="api-pill-left"><span class="status-dot warn" id="api-status-dot"></span><span id="api-status-text">未配置 API Key</span></span>
+        <span class="api-pill-gear" onclick="event.stopPropagation();openConfigModal()">设置 ›</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <button type="button" class="sidebar-expand-fab" id="btn-expand-sidebar" title="展开左侧边栏" onclick="toggleSidebar()">
+      <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+    </button>
+    <!-- Persistent banner shown if user browses other meetings while recording -->
+    <div id="recording-float-banner" class="recording-float-banner hidden" onclick="returnToActiveRecording()">
+      <div class="recording-float-left">
+        <span class="rec-dot live" id="float-rec-dot"></span>
+        <span id="float-rec-text">正在录音中 00:00:00 · 后台持续采集与实时转写</span>
+      </div>
+      <span class="btn danger" style="padding:4px 10px;font-size:12px;">返回录音页 ›</span>
+    </div>
+
+    <!-- VIEW 0: GLOBAL AI CHAT CENTER -->
+    <section id="view-ai-chat" class="ai-chat-shell hidden">
+      <div class="ai-chat-inner">
+        <div class="ai-chat-header">
+          <div class="ai-chat-header-left">
+            <div class="ai-chat-title-wrap">
+              <input id="ai-chat-title" class="ai-chat-title-input" maxlength="40" value="新对话" placeholder="点击输入对话标题..." title="点击修改对话标题（回车或失焦自动保存）" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}else if(event.key==='Escape'){this.value=(activeGlobalChat&&activeGlobalChat.title)||'新对话';this.blur();}" onblur="saveGlobalChatTitle()" />
+              <button type="button" class="ai-chat-title-edit-btn" title="重命名当前对话" onclick="focusGlobalChatTitle()">
+                <svg class="ui-ico xs" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn" id="btn-ai-chat-history" style="padding:4px 10px;font-size:12px;flex-shrink:0;" onclick="toggleGlobalChatHistory()">历史会话</button>
+          </div>
+          <button type="button" class="btn accent" style="padding:5px 12px;font-size:12.5px;flex-shrink:0;" onclick="createNewGlobalChat(true)">＋ 新建会话</button>
+        </div>
+
+        <div id="ai-chat-history-drawer" class="ai-chat-history-drawer hidden"></div>
+
+        <div id="ai-chat-messages" class="ai-chat-messages"></div>
+
+        <div class="ai-chat-composer">
+          <div id="ai-chat-mounted-tags" class="ai-chat-mounted-tags"></div>
+          <textarea id="ai-chat-input" class="ai-chat-textarea" placeholder="针对已挂载的多场会议或全库知识提问（Enter 发送，Shift+Enter 换行）" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendGlobalChat(); }"></textarea>
+          <div class="ai-chat-composer-foot">
+            <button type="button" class="btn" style="padding:5px 11px;font-size:12px;" onclick="openMountContextModal()">＋ 挂载文件 / 分组</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="model-chip" id="ai-chat-model-chip" onclick="toggleModelQuickPopover(event, this)">模型配置 ▾</button>
+              <button type="button" class="btn primary" style="padding:5px 14px;font-size:12.5px;" id="btn-ai-chat-send" onclick="sendGlobalChat()">发送 ↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: HOME -->
+    <section id="view-home" class="home-canvas">
+      <div class="home-inner">
+        <div class="hero-bar">
+          <div class="hero-left">
+            <div class="hero-text">
+              <h1>录音助手</h1>
+              <p>实时语音转写 · 说话人区分 · AI 智能纪要与思维导图 · 一键导出分享</p>
+            </div>
+          </div>
+          <div class="search-box">
+            <svg class="ui-ico sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="global-search" type="text" placeholder="全文搜索标题、纪要、逐字稿..." oninput="debouncedLoadMeetings()" />
+          </div>
+        </div>
+
+        <div class="action-grid">
+          <div class="action-card dark" onclick="openRecordView()">
+            <div class="ac-copy">
+              <h3>开始录音</h3>
+              <p>实时转写 · 说话人区分</p>
+            </div>
+            <div class="ac-preview" aria-hidden="true">
+              <div class="ac-card-back"></div>
+              <div class="ac-card-front">
+                <span class="ac-badge mic">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                </span>
+                <div class="ac-lines">
+                  <span class="ac-line w-70"></span>
+                  <span class="ac-line w-45"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="action-card light" onclick="openUploadModal()">
+            <div class="ac-copy">
+              <h3>导入文件</h3>
+              <p>音频 / HTML / Word / PDF / Excel</p>
+            </div>
+            <div class="ac-preview" aria-hidden="true">
+              <div class="ac-card-back"></div>
+              <div class="ac-card-front">
+                <span class="ac-badge import">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </span>
+                <div class="ac-lines">
+                  <span class="ac-line w-65"></span>
+                  <span class="ac-line w-40"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="action-card light" onclick="showAiChatCenter()">
+            <div class="ac-copy">
+              <h3>AI 对话</h3>
+              <p>跨会议问答与周报汇总</p>
+            </div>
+            <div class="ac-preview" aria-hidden="true">
+              <div class="ac-card-back"></div>
+              <div class="ac-card-front">
+                <span class="ac-badge chat">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                </span>
+                <div class="ac-lines">
+                  <span class="ac-line w-75"></span>
+                  <span class="ac-line w-50"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" id="home-tag-pills"></div>
+        </div>
+
+        <div class="section-label">
+          <span id="list-heading">全部文件</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="list-count" style="font-weight:400;color:var(--text-muted);"></span>
+            <select id="home-sort-select" class="select-pill" style="font-size:12px;padding:4px 10px;" onchange="setHomeSortMode(this.value)" title="切换排序方式">
+              <option value="meeting_date">按发生日期</option>
+              <option value="created_at">按最近更新</option>
+              <option value="duration">按时长最长</option>
+            </select>
+            <input type="file" id="quick-doc-upload-input" class="hidden" multiple accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.pptx,.md,.txt,.png,.jpg,.jpeg,.webp" onchange="handleQuickDocUpload(this.files);this.value=''" />
+            <button type="button" class="btn accent hidden" id="btn-quick-upload-doc" style="padding:4px 11px;font-size:12px;" onclick="document.getElementById('quick-doc-upload-input').click()" title="直接上传常用文件到当前目录（支持 PDF/Word/Excel/PPT/MD/图片）">+ 上传常用文件</button>
+            <button type="button" class="btn accent" id="btn-ai-organize" style="padding:4px 10px;font-size:12px;" onclick="openAiOrganizeModal()" title="自动扫描未归类、无标签或文件名标题的记录并批量整理">✨ AI 整理</button>
+            <button type="button" class="btn" id="btn-batch-mode" style="padding:4px 10px;font-size:12px;" onclick="toggleBatchMode()">批量整理</button>
+            <div class="view-mode-toggle">
+              <button type="button" class="vm-btn" id="vm-list" onclick="setHomeViewMode('list')">
+                <svg class="ui-ico xs" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>列表</span>
+              </button>
+              <button type="button" class="vm-btn" id="vm-card" onclick="setHomeViewMode('card')">
+                <svg class="ui-ico xs" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                <span>卡片</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="batch-action-bar" class="batch-action-bar hidden">
+          <div class="batch-bar-left">
+            <span id="batch-selected-count" style="font-weight:600;color:var(--text-primary);">已选 0 项</span>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="batchSelectAll()">全选当前</button>
+          </div>
+          <div class="batch-bar-actions">
+            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="batchMoveCategory()">移至分组</button>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="batchAddTags()">批量打标签</button>
+            <button type="button" class="btn danger" style="padding:4px 10px;font-size:12px;" onclick="batchDeleteMeetings()">批量删除</button>
+            <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="toggleBatchMode(false)">完成</button>
+          </div>
+        </div>
+        <div class="meeting-list" id="meeting-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 1.5: GLOBAL TODO CENTER -->
+    <section id="view-todos" class="home-canvas hidden">
+      <div class="home-inner">
+        <div class="hero-bar" style="margin-bottom:16px;">
+          <div class="hero-left">
+            <div class="hero-text">
+              <h1>待办中心</h1>
+              <p>跨会议自动聚合所有行动项与待办，勾选状态实时同步回原会议记录</p>
+            </div>
+          </div>
+          <div class="toolbar-actions" style="flex-wrap:wrap;">
+            <select id="todo-filter-owner" class="select-pill" style="font-size:12px;padding:4px 10px;" onchange="renderTodosCenter()">
+              <option value="">全部负责人</option>
+            </select>
+            <select id="todo-filter-priority" class="select-pill" style="font-size:12px;padding:4px 10px;" onchange="renderTodosCenter()">
+              <option value="">全部优先级</option>
+              <option value="高">高优先级</option>
+              <option value="中">中优先级</option>
+              <option value="低">低优先级</option>
+            </select>
+            <div class="view-mode-toggle">
+              <button type="button" class="vm-btn active" id="todo-filter-pending" onclick="setTodoCenterFilter('pending')">仅看未完成</button>
+              <button type="button" class="vm-btn" id="todo-filter-all" onclick="setTodoCenterFilter('all')">全部待办</button>
+            </div>
+            <button type="button" class="btn" onclick="loadTodosCenter()">↻ 刷新</button>
+          </div>
+        </div>
+        <div id="todos-center-stats" class="todos-stats-row"></div>
+        <div id="todos-center-list" class="todos-center-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DEDICATED FULL-SCREEN RECORDING WORKSPACE -->
+    <section id="view-record" class="record-shell hidden">
+      <div class="record-header">
+        <div class="record-header-left">
+          <button type="button" class="rec-back-btn" title="返回首页" onclick="showHome('全部')">
+            <svg class="ui-ico sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            <span>返回</span>
+          </button>
+          <div class="rec-mode-tabs">
+            <button type="button" class="rec-mode-tab active" id="rec-tab-builtin" onclick="switchRecordMode('builtin')">在线录音</button>
+            <button type="button" class="rec-mode-tab" id="rec-tab-mac" onclick="switchRecordMode('mac')">🎙️ 系统麦克风</button>
+            <button type="button" class="rec-mode-tab" id="rec-tab-external" onclick="switchRecordMode('external')">语音备忘录 / 外部软件</button>
+          </div>
+          <span class="rec-header-sep"></span>
+          <input id="rec-title" class="rec-header-title-input" placeholder="输入会议标题（留空按时间命名）" />
+          <select id="rec-category" class="select-pill rec-header-cat" title="会议种类分组"></select>
+        </div>
+        <div class="toolbar-actions">
+          <div class="rec-settings-wrap">
+            <button type="button" class="btn" id="btn-rec-settings" onclick="toggleRecSettingsPopover(event)">⚙️ 录音设置</button>
+            <div id="rec-settings-popover" class="rec-settings-popover hidden" onclick="event.stopPropagation()">
+              <div class="rec-popover-title">录音与转写设置</div>
+              <div class="form-group">
+                <label>麦克风输入设备</label>
+                <select id="rec-mic-select" class="form-control"><option value="">系统默认麦克风</option></select>
+              </div>
+              <div class="form-group">
+                <label>系统麦克风实时转写引擎</label>
+                <select id="rec-mac-engine" class="form-control">
+                  <option value="apple" selected>系统端侧转写（毫秒级流式 · 推荐）</option>
+                  <option value="whisper">备选转写引擎 (large-v3-turbo)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>备选转写模型（云端不可用时自动兜底）</label>
+                <select id="rec-live-model" class="form-control" onchange="updateWhisperDownloadBtn()">
+                  <option value="large-v3-turbo">large-v3-turbo（高精度兜底）</option>
+                </select>
+                <div id="rec-model-cache-hint" class="rec-cache-hint">正在检测本机模型缓存...</div>
+                <button type="button" class="btn accent hidden" id="btn-download-whisper" style="margin-top:8px;width:100%;justify-content:center;font-size:12px;" onclick="downloadWhisperModel()">⬇️ 下载备选高精度模型 (large-v3-turbo)</button>
+              </div>
+              <div class="rec-popover-checks">
+                <label><input type="checkbox" id="rec-live-enable" checked /> 边录边实时转写</label>
+                <label><input type="checkbox" id="rec-diarize" checked /> 录完自动区分说话人 & 匹配声纹</label>
+                <label><input type="checkbox" id="rec-auto-ai" checked /> 录完自动 AI 全套总结（纪要 + 导图 + HTML 报告）</label>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn" onclick="openVoiceprintModal()">🗣️ 声纹库</button>
+          <button type="button" class="btn" onclick="openUploadModal()">📥 导入录音</button>
+        </div>
+      </div>
+
+      <!-- Mode A: Built-in Full-Screen Recording Studio (2-Card Split) -->
+      <div id="rec-pane-builtin" class="record-body">
+        <div class="record-main-col">
+          <div class="record-hero-card">
+            <div class="rec-status-row">
+              <div class="rec-timer">
+                <span class="rec-dot" id="rec-dot"></span>
+                <span id="rec-timer-text">00:00:00</span>
+              </div>
+              <span id="rec-state-label" style="font-size:12.5px;color:var(--text-secondary);">待开始 · 点击下方按钮启动麦克风</span>
+            </div>
+            <div class="rec-meter-wrap"><div class="rec-meter-bar" id="rec-meter-bar"></div></div>
+            <div class="rec-controls">
+              <button type="button" class="btn accent" style="padding:7px 18px;font-size:13.5px;" id="btn-rec-start" onclick="startBuiltinRecording()">● 开始录音</button>
+              <button type="button" class="btn hidden" style="padding:7px 15px;font-size:13px;" id="btn-rec-pause" onclick="togglePauseBuiltinRecording()">⏸ 暂停</button>
+              <button type="button" class="btn primary hidden" style="padding:7px 17px;font-size:13px;" id="btn-rec-stop" onclick="stopAndSaveBuiltinRecording()">⏹ 结束并保存转写</button>
+              <button type="button" class="btn danger hidden" style="padding:7px 13px;font-size:13px;" id="btn-rec-discard" onclick="discardBuiltinRecording()">✕ 放弃本次</button>
+            </div>
+          </div>
+
+          <div class="record-live-header">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span>📝 实时转写流</span>
+              <span id="rec-engine-badge" class="rec-engine-badge">本地 Whisper · 每 4 秒刷新</span>
+            </div>
+            <button type="button" class="btn" style="padding:4px 9px;font-size:12px;" onclick="copyLiveTranscript()">📋 复制实时文字</button>
+          </div>
+          <div id="rec-live-error" class="rec-live-error hidden"></div>
+          <div class="record-live-stream-wrap">
+            <div class="record-live-stream" id="rec-live-box" data-empty="1">
+              <div style="color:var(--text-muted);font-size:13.5px;padding-top:16px;">点击上方「● 开始录音」即可启动本地麦克风采集；开启「边录边实时转写」后，将自动实时输出带时间戳的逐字稿，且录音过程中可随时切换查看历史会议，不会中断录音。</div>
+            </div>
+            <div id="rec-live-interim" class="rec-live-interim hidden"></div>
+          </div>
+        </div>
+
+        <aside class="record-notes-pane">
+          <div class="record-notes-topbar">
+            <div class="rec-right-tabs">
+              <button type="button" class="rec-rtab active" id="rtab-builtin-notes" onclick="switchRecRightTab('builtin','notes')">
+                <span class="notes-amber-dot"></span>随手笔记
+              </button>
+              <button type="button" class="rec-rtab" id="rtab-builtin-assist" onclick="switchRecRightTab('builtin','assist')">现场助手</button>
+            </div>
+            <div class="notes-pill-bar" id="rbar-builtin-notes">
+              <button type="button" class="notes-pill-btn" title="插入当前录音时间戳" onclick="insertRecTimestamp()">⏱ 插入时间</button>
+              <button type="button" class="notes-pill-btn" title="复制随手笔记" onclick="copyRecNotes()">📋 复制</button>
+              <span class="notes-pill-divider"></span>
+              <span id="rec-notes-count" class="notes-char-count">0 字</span>
+            </div>
+          </div>
+          <div class="record-notes-body" id="rbody-builtin-notes">
+            <textarea id="rec-live-notes" class="record-notes-textarea" placeholder="留下点声音的痕迹吧...&#10;&#10;支持 Cmd+V 直接粘贴截图（PPT/白板），结束录音时自动随笔记归档并触发 AI 识图。" oninput="updateRecNotesCount()"></textarea>
+            <div id="rec-notes-images" class="note-images-strip hidden"></div>
+          </div>
+          <div class="rec-assist-body hidden" id="rbody-builtin-assist">
+            <div class="rec-assist-top">
+              <button type="button" class="btn accent" style="width:100%;justify-content:center;font-size:12.5px;" id="btn-insight-builtin" onclick="runLiveInsight('builtin')">✨ 一键实时洞察（提炼追问方向与风险）</button>
+            </div>
+            <div id="assist-stream-builtin" class="rec-assist-stream">
+              <div class="rec-assist-empty">基于实时转写流随时提问或点击上方按钮获取追问灵感。</div>
+            </div>
+            <div class="rec-assist-input-row">
+              <input id="assist-input-builtin" class="cfg-input" placeholder="边录边问（Enter 发送）..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendLiveAssistQa('builtin');}" />
+              <button type="button" class="btn primary" id="btn-assist-send-builtin" onclick="sendLiveAssistQa('builtin')">问</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Mode B: Mac Native AVFoundation Audio Recorder -->
+      <div id="rec-pane-mac" class="record-body hidden">
+        <div class="record-main-col">
+          <div class="record-hero-card">
+            <div class="rec-status-row">
+              <div class="rec-timer">
+                <span class="rec-dot" id="mac-rec-dot"></span>
+                <span id="mac-rec-timer">00:00:00</span>
+              </div>
+              <span id="mac-rec-state-label" style="font-size:12.5px;color:var(--text-secondary);">系统麦克风直录 · 稳定收音，不受浏览器休眠影响</span>
+            </div>
+            <div class="mac-rec-device-row">
+              <select id="mac-device-select" class="form-control" style="flex:1;"><option value="0">系统默认麦克风</option></select>
+              <button type="button" class="btn" onclick="loadMacAudioDevices()">↻ 刷新设备</button>
+            </div>
+            <div class="mac-level-row" id="mac-level-row">
+              <span class="mac-level-label">收音电平</span>
+              <div class="mac-level-track"><div class="mac-level-fill" id="mac-level-bar"></div></div>
+            </div>
+            <div class="mac-hotwords-row">
+              <span class="mac-hotwords-label">专业热词</span>
+              <input type="text" id="mac-hotwords-input" class="form-control mac-hotwords-input" placeholder="可选：专有名词/人名，逗号分隔（如：智衡, 资金归集, 共享中心）" />
+            </div>
+            <div class="rec-controls" style="margin-top:10px;">
+              <button type="button" class="btn accent" style="padding:7px 18px;font-size:13.5px;" id="btn-mac-rec-start" onclick="startMacRecording()">● 启动系统麦克风录音</button>
+              <button type="button" class="btn primary hidden" style="padding:7px 17px;font-size:13px;" id="btn-mac-rec-stop" onclick="stopMacRecording(false)">⏹ 结束并保存转写</button>
+              <button type="button" class="btn danger hidden" style="padding:7px 13px;font-size:13px;" id="btn-mac-rec-discard" onclick="stopMacRecording(true)">✕ 放弃本次</button>
+              <span id="mac-rec-size" style="font-size:12px;color:var(--text-muted);margin-left:auto;"></span>
+            </div>
+          </div>
+          <div class="record-live-header">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span>📝 实时转写流</span>
+              <span id="mac-engine-badge" class="rec-engine-badge">系统端侧识别 · 毫秒级流式</span>
+            </div>
+            <button type="button" class="btn" style="padding:4px 9px;font-size:12px;" onclick="copyMacLiveTranscript()">📋 复制实时文字</button>
+          </div>
+          <div id="mac-live-error" class="rec-live-error hidden"></div>
+          <div class="record-live-stream-wrap">
+            <div class="record-live-stream" id="mac-live-box" data-empty="1">
+              <div style="color:var(--text-muted);font-size:13.5px;padding-top:16px;">点击上方「● 启动系统麦克风录音」即可调用系统端侧语音识别引擎，实现毫秒级逐字流式输出与自动标点。</div>
+            </div>
+            <div id="mac-live-interim" class="rec-live-interim hidden"></div>
+          </div>
+        </div>
+        <aside class="record-notes-pane">
+          <div class="record-notes-topbar">
+            <div class="rec-right-tabs">
+              <button type="button" class="rec-rtab active" id="rtab-mac-notes" onclick="switchRecRightTab('mac','notes')">
+                <span class="notes-amber-dot"></span>现场笔记
+              </button>
+              <button type="button" class="rec-rtab" id="rtab-mac-assist" onclick="switchRecRightTab('mac','assist')">现场助手</button>
+            </div>
+            <div class="notes-pill-bar" id="rbar-mac-notes">
+              <button type="button" class="notes-pill-btn" onclick="insertMacRecTimestamp()">⏱ 插入时间</button>
+            </div>
+          </div>
+          <div class="record-notes-body" id="rbody-mac-notes">
+            <textarea id="mac-live-notes" class="record-notes-textarea" placeholder="支持 Cmd+V 粘贴截图（PPT/白板），结束录音后自动同步到会议的「笔记随记」并触发 AI 识图..."></textarea>
+            <div id="mac-notes-images" class="note-images-strip hidden"></div>
+          </div>
+          <div class="rec-assist-body hidden" id="rbody-mac-assist">
+            <div class="rec-assist-top">
+              <button type="button" class="btn accent" style="width:100%;justify-content:center;font-size:12.5px;" id="btn-insight-mac" onclick="runLiveInsight('mac')">✨ 一键实时洞察（提炼追问方向与风险）</button>
+            </div>
+            <div id="assist-stream-mac" class="rec-assist-stream">
+              <div class="rec-assist-empty">基于实时转写流随时提问或点击上方按钮获取追问灵感。</div>
+            </div>
+            <div class="rec-assist-input-row">
+              <input id="assist-input-mac" class="cfg-input" placeholder="边录边问（Enter 发送）..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendLiveAssistQa('mac');}" />
+              <button type="button" class="btn primary" id="btn-assist-send-mac" onclick="sendLiveAssistQa('mac')">问</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Mode C: Mac Voice Memos One-Click Sync & External Mac Recorders -->
+      <div id="rec-pane-external" class="record-external-wrap hidden">
+        <div class="record-external-inner">
+          <div class="mac-memos-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <h3 style="font-size:15.5px;font-weight:700;">📱 语音备忘录 · 一键同步导入</h3>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:3px;">自动扫描本机「语音备忘录」中最近的录音（含云端同步录音），点击即可导入并转写。</p>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn" onclick="loadMacVoiceMemos()">↻ 刷新列表</button>
+                <button type="button" class="btn" onclick="launchExternalRecorder('Voice Memos', '语音备忘录')">🎙️ 打开语音备忘录</button>
+              </div>
+            </div>
+            <div id="mac-memos-hint" class="rec-live-error hidden" style="margin-bottom:10px;"></div>
+            <div id="mac-voice-memos-list" class="mac-memos-list">
+              <div style="color:var(--text-muted);font-size:12.5px;padding:10px 0;">点击「↻ 刷新列表」扫描本机语音备忘录...</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="font-size:15.5px;font-weight:700;">本机已安装的录音与会议软件</h3>
+              <p style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">点击下方卡片一键唤起外部软件录音；录完后点击右侧按钮导入音频文件即可本地转写与分析。</p>
+            </div>
+            <button type="button" class="btn accent" onclick="openUploadModal()">📥 导入录完的音频</button>
+          </div>
+          <div id="installed-apps-list" class="installed-app-grid">
+            <div style="color:var(--text-muted);font-size:13px;padding:20px;">正在扫描本机已安装的录音软件...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 3-COLUMN DETAIL WORKSPACE -->
+    <section id="view-detail" class="detail-shell hidden">
+      <div class="pane-center">
+        <div class="breadcrumb-bar detail-header-2row">
+          <div class="detail-nav-row">
+            <div class="detail-nav-left">
+              <button class="icon-btn" title="返回首页" onclick="showHome('全部')">
+                <svg class="ui-ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </button>
+              <select id="detail-category" class="select-pill" style="font-size:12.5px;padding:4px 9px;max-width:140px;" onchange="saveCategory()"></select>
+              <div class="sibling-nav-wrap">
+                <button type="button" class="btn sibling-btn" id="btn-sibling-switcher" title="快速切换同分类下的其他文件" onclick="toggleSiblingMenu(event)">同组 ▾</button>
+                <div id="sibling-menu" class="sibling-menu hidden" onclick="event.stopPropagation()"></div>
+              </div>
+              <input id="detail-date" type="date" title="点击修改会议/文件发生日期" class="select-pill detail-date-pill" onchange="saveMeetingDate()" />
+            </div>
+            <div class="detail-nav-right">
+              <button class="btn detail-hdr-btn" onclick="editTagsPrompt()">＋标签</button>
+              <div class="detail-export-wrap">
+                <button type="button" class="btn detail-hdr-btn" id="btn-detail-export" onclick="toggleDetailExportMenu(event)">导出 ▾</button>
+                <div id="detail-export-menu" class="detail-export-menu hidden" onclick="event.stopPropagation()">
+                  <button type="button" class="detail-export-item" onclick="closeDetailExportMenu();exportFile('docx')">📄 导出 Word (.docx)</button>
+                  <button type="button" class="detail-export-item" onclick="closeDetailExportMenu();exportFile('md')">📝 导出 Markdown (.md)</button>
+                  <button type="button" class="detail-export-item" onclick="closeDetailExportMenu();exportFile('mm')">🧠 导出 XMind 导图 (.mm)</button>
+                </div>
+              </div>
+              <button class="btn danger detail-hdr-btn" title="删除此会议" onclick="deleteCurrentMeeting()">
+                <svg class="ui-ico sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+              <button class="btn detail-hdr-btn" id="btn-toggle-copilot" onclick="toggleCopilotPane()">
+                <svg class="ui-ico sm" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>协作区</span>
+              </button>
+            </div>
+          </div>
+          <div class="detail-title-row">
+            <input id="detail-title" class="title-input detail-title-full" placeholder="点击输入会议标题..." onchange="saveTitle()" />
+            <button class="icon-btn detail-star-btn" id="btn-star" title="收藏" onclick="toggleStar()">
+              <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="top-audio-bar" id="top-audio-bar">
+          <audio id="audio-el" preload="metadata"></audio>
+          <button class="skip-btn" title="后退 15 秒" onclick="skipAudio(-15)">↺ 15s</button>
+          <button class="play-btn" id="btn-play" onclick="togglePlay()">▶</button>
+          <button class="skip-btn" title="前进 15 秒" onclick="skipAudio(15)">15s ↻</button>
+          <div class="player-time" id="audio-time">00:00 / 00:00</div>
+          <input type="range" id="audio-scrubber" class="scrubber" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" />
+          <button class="speed-btn" id="btn-speed" onclick="cycleSpeed()">1.0x</button>
+          <button type="button" class="btn" id="btn-retranscribe" style="padding:5px 10px;font-size:12.5px;" title="使用云端 AI（不占电脑 CPU）重新转写并生成全套纪要与 HTML 报告" onclick="retranscribeCurrentMeeting()">
+            <svg class="ui-ico sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>AI 重新转写</span>
+          </button>
+        </div>
+
+        <div id="ts-quote-bar" class="ts-quote-bar hidden"></div>
+        <div id="detail-status-banner" class="detail-status-banner hidden"></div>
+        <div id="detail-attachments-bar" class="detail-attachments-bar hidden"></div>
+
+        <div class="center-tab-strip">
+          <div class="center-tabs">
+            <button class="center-tab active" id="ctab-summary" onclick="switchCenterTab('summary')">AI 纪要</button>
+            <button class="center-tab" id="ctab-html" onclick="switchCenterTab('html')">HTML 报告</button>
+            <button class="center-tab" id="ctab-transcript" onclick="switchCenterTab('transcript')">逐字稿</button>
+            <button class="center-tab" id="ctab-mindmap" onclick="switchCenterTab('mindmap')">思维导图</button>
+            <button class="center-tab" id="ctab-notes" onclick="switchCenterTab('notes')">笔记随记</button>
+          </div>
+          <div class="toolbar-actions" style="padding-bottom:6px;">
+            <span id="detail-tags-wrap" style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center;"></span>
+            <input id="in-meeting-search" type="text" placeholder="搜索逐字稿..." class="select-pill hidden" style="width:140px;cursor:text;font-size:12.5px;" oninput="renderTranscript()" />
+            <button type="button" class="btn split-toggle-btn" id="btn-toggle-split-transcript" style="padding:4px 10px;font-size:12px;" onclick="toggleSplitTranscript()" title="看纪要/笔记时同屏对照逐字稿">
+              <svg class="ui-ico sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+              <span>对照逐字稿</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="center-split-body" id="center-split-body">
+        <div class="center-main-col" id="center-main-col">
+
+        <div id="cpane-summary" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="doc-reader-bar hidden" id="doc-reader-bar">
+            <div class="doc-reader-meta">
+              <span class="doc-ext-badge" id="doc-ext-badge">文档</span>
+              <span class="doc-file-label" id="doc-file-label">纯文档阅读模式</span>
+            </div>
+            <div class="toolbar-actions">
+              <input type="file" id="doc-replace-input" class="hidden" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.pptx,.md,.txt,.png,.jpg,.jpeg,.webp" onchange="handleReplaceDocFile(this.files[0]);this.value=''" />
+              <button type="button" class="btn" id="btn-doc-copy" style="padding:5px 10px;font-size:12.5px;" onclick="copyActiveSummary()">📋 复制</button>
+              <button type="button" class="btn hidden" id="btn-doc-open-local" style="padding:5px 10px;font-size:12.5px;" onclick="openCurrentDocInLocalApp()" title="用电脑默认软件打开原文件">📂 本机打开</button>
+              <a class="btn hidden" id="btn-doc-download" style="padding:5px 10px;font-size:12.5px;text-decoration:none;" download>⬇ 下载</a>
+              <button type="button" class="btn" id="btn-doc-replace" style="padding:5px 10px;font-size:12.5px;" onclick="document.getElementById('doc-replace-input').click()" title="上传新版文件覆盖原文档，保留标签、笔记和对话记录">🔄 更新文件</button>
+              <button type="button" class="btn accent" style="padding:5px 11px;font-size:12.5px;" onclick="askCopilotSummarizeDoc()">✨ AI 提炼要点</button>
+            </div>
+          </div>
+          <div class="tpl-strip" id="summary-tpl-strip">
+            <div class="tpl-pills" id="tpl-pills-wrap"></div>
+            <div class="toolbar-actions">
+              <button class="btn" style="padding:5px 10px;font-size:12.5px;" onclick="copyActiveSummary()">
+                <svg class="ui-ico sm" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>复制</span>
+              </button>
+              <button class="btn" style="padding:5px 10px;font-size:12.5px;" id="btn-ai-custom" title="输入自定义设计要求，用大模型按你的想法重新生成纪要与导图" onclick="runAiAnalyzeWithCustomPrompt()">🎨 自定义要求</button>
+              <button class="btn accent" style="padding:5px 11px;font-size:12.5px;" id="btn-ai-analyze" onclick="runAiAnalyze()">↻ 重新生成</button>
+            </div>
+            <div class="tpl-add-menu hidden" id="tpl-add-menu"></div>
+          </div>
+          <iframe id="doc-pdf-preview" class="doc-pdf-preview hidden" title="PDF 原文预览"></iframe>
+          <div id="doc-img-preview-wrap" class="doc-img-preview-wrap hidden"><img id="doc-img-preview" alt="图片预览" /></div>
+          <div class="right-scroll" id="summary-scroll-wrap">
+            <div id="summary-content" class="md-content"></div>
+            <div id="action-items-wrap"></div>
+          </div>
+        </div>
+
+        <div id="cpane-html" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="html-pane-bar">
+            <div class="toolbar-actions" style="min-width:0;flex:1;">
+              <select id="detail-html-page-select" class="select-pill hidden" style="font-size:12px;max-width:260px;" onchange="switchDetailHtmlPage(this.value)"></select>
+              <span id="detail-html-hint" style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            </div>
+            <div class="toolbar-actions">
+              <select id="detail-html-archetype" class="select-pill html-archetype-select" title="选择生成 HTML 报告时使用的原型模版（默认按标题自动识别）" onchange="onDetailHtmlArchetypeChange(this.value)">
+                <option value="auto">模版：自动识别</option>
+                <option value="survey">调研访谈 · 三级流程图</option>
+                <option value="meeting">项目例会 · 行动看板</option>
+                <option value="comm">专项沟通 · 双栏对齐</option>
+                <option value="training">培训实操 · SOP 手册</option>
+                <option value="review">方案评审 · 对比矩阵</option>
+                <option value="workpaper">工作底稿 · 口径速查</option>
+              </select>
+              <button type="button" class="btn" style="padding:4px 9px;font-size:12px;" id="btn-gen-html-custom" title="输入自定义排版与交互要求，用大模型重新设计 HTML" onclick="generateMeetingHtmlWithCustomPrompt()">🎨 自定义排版</button>
+              <button type="button" class="btn accent" style="padding:4px 10px;font-size:12px;" id="btn-gen-html" onclick="generateMeetingHtml()">✨ 一键生成 HTML</button>
+              <button type="button" class="btn" style="padding:4px 9px;font-size:12px;" onclick="openAttachModal(currentMeeting && currentMeeting.id)">📎 追加挂载</button>
+              <button type="button" class="btn hidden" style="padding:4px 9px;font-size:12px;" id="btn-html-fullscreen" onclick="openDetailHtmlFullscreen()">↗ 新窗口全屏</button>
+            </div>
+          </div>
+          <div id="detail-html-empty" class="html-empty-wrap">
+            <div class="html-empty-card">
+              <div style="font-size:32px;margin-bottom:8px;">🌐</div>
+              <h3>当前记录尚未生成或挂载 HTML 报告</h3>
+              <p>录音结束后，你可以一键把本场会议的 AI 纪要、待办、笔记与逐字稿打包成精美单页 HTML，也可以直接挂载外部已有的 HTML 报告、整个文件夹或原录音。</p>
+              <div class="html-empty-actions">
+                <button type="button" class="btn accent" onclick="generateMeetingHtml()">✨ 根据当前纪要生成 HTML 报告</button>
+                <button type="button" class="btn" onclick="openAttachModal(currentMeeting && currentMeeting.id)">📎 挂载外部 HTML / 文件夹</button>
+              </div>
+            </div>
+          </div>
+          <div id="detail-html-loading" class="html-loading-overlay hidden">
+            <div class="html-loading-card">
+              <div class="ai-spinner"></div>
+              <div class="html-loading-title" id="detail-html-loading-title">正在调用大模型生成交互式 HTML 报告...</div>
+              <div class="html-loading-sub" id="detail-html-loading-sub">后台持续运行中 · 切换页面或关闭网页也不会中断</div>
+              <button type="button" class="pipeline-stop-btn" style="margin-top:14px;" onclick="cancelActiveMeetingJob()">■ 停止模型调用</button>
+            </div>
+          </div>
+          <iframe id="detail-html-iframe" class="html-iframe hidden"></iframe>
+        </div>
+
+        <div id="cpane-transcript" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="transcript-scroll" id="transcript-list"></div>
+          <div class="chapter-float-wrap" id="chapter-float-wrap">
+            <div class="chapter-menu hidden" id="chapter-menu"></div>
+            <div class="chapter-pill hidden" id="chapter-pill" onclick="toggleChapterMenu()">
+              <span>☰</span>
+              <span id="chapter-pill-text" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">章节导航</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="cpane-mindmap" class="mindmap-wrap hidden">
+          <div class="mindmap-toolbar mm-docked-bar">
+            <div class="mm-bar-group">
+              <button type="button" class="mm-tool-btn active" id="btn-mm-layout-bi" onclick="setMmLayout('bidirectional')" title="左右均衡双向导图">↔ 双向导图</button>
+              <button type="button" class="mm-tool-btn" id="btn-mm-layout-right" onclick="setMmLayout('right')" title="向右展开逻辑树图">→ 逻辑树图</button>
+              <span class="mm-bar-sep"></span>
+              <button type="button" class="mm-tool-btn" onclick="mmZoom(0.85)" title="缩小">－</button>
+              <span class="mm-zoom-label" id="mm-zoom-label">100%</span>
+              <button type="button" class="mm-tool-btn" onclick="mmZoom(1.15)" title="放大">＋</button>
+              <button type="button" class="mm-tool-btn" onclick="mmFit()" title="居中适配画布">适配画布</button>
+            </div>
+            <div class="mm-bar-group">
+              <button type="button" class="mm-tool-btn" onclick="mmExpandAll()">全部展开</button>
+              <button type="button" class="mm-tool-btn" onclick="mmCollapseAll()">折叠二级</button>
+              <span class="mm-bar-sep"></span>
+              <button type="button" class="mm-tool-btn" onclick="exportMindmapSvg()">导出 SVG</button>
+              <button type="button" class="mm-tool-btn primary" onclick="exportFile('mm')">导出 XMind</button>
+            </div>
+          </div>
+          <div class="mm-canvas-stage">
+            <svg id="mindmap-svg" class="mindmap-svg"></svg>
+          </div>
+        </div>
+
+        <div id="cpane-notes" class="notes-wrap hidden" style="background:var(--bg-notes);">
+          <div class="notes-status" id="notes-status">自动保存已开启 · 支持 Cmd+V 粘贴或拖入截图（自动调用 glm-4v-flash 识图）</div>
+          <textarea id="notes-textarea" class="notes-textarea" placeholder="留下点声音的痕迹吧..." oninput="debouncedSaveNotes()"></textarea>
+          <div id="detail-notes-images" class="note-images-strip hidden" style="padding:10px 18px;border-top:1px solid var(--border-soft);background:rgba(255,255,255,0.65);"></div>
+        </div>
+        </div>
+        <aside class="split-transcript-pane hidden" id="split-transcript-pane">
+          <div class="split-transcript-head">
+            <span class="split-transcript-title">逐字稿对照</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input id="split-transcript-search" type="text" class="select-pill" style="width:115px;padding:3px 8px;font-size:11.5px;cursor:text;" placeholder="筛词..." oninput="renderSplitTranscript()" />
+              <button type="button" class="icon-btn" title="关闭对照" onclick="toggleSplitTranscript(false)" style="padding:3px;">
+                <svg class="ui-ico sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="split-transcript-list" id="split-transcript-list"></div>
+        </aside>
+        </div>
+      </div>
+
+      <aside class="pane-copilot" id="pane-copilot">
+        <div class="pane-topbar">
+          <div style="display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:600;">
+            <svg class="ui-ico sm" style="color:var(--accent);" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span>协作区</span>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="resetCopilotChat(true)">＋ 新任务</button>
+            <button type="button" class="icon-btn" title="收起协作区" onclick="toggleCopilotPane()">
+              <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="copilot-empty">
+            <h4>会议纪要协作助手</h4>
+            <p>已自动挂载当前会议全文，点击下方快捷指令或直接提问即可二次加工。</p>
+          </div>
+        </div>
+        <div class="copilot-quick-row" id="copilot-quick-row">
+          <button class="quick-chip" onclick="sendQuickPrompt('请基于本次会议内容，提炼一份适合发给高层领导的 300 字汇报摘要（结论先行）。')">高层汇报</button>
+          <button class="quick-chip" onclick="sendQuickPrompt('请基于本次会议起草一封正式的会议纪要同步邮件，包含核心结论与各方待办。')">生成邮件</button>
+          <button class="quick-chip" onclick="sendQuickPrompt('请列出本次会议中暴露的所有核心痛点、风险点及对应的待跟进事项。')">风险与待办</button>
+          <button class="quick-chip" onclick="sendQuickPrompt('请按步骤梳理本次会议讨论的业务流程现状与优化建议。')">流程梳理</button>
+        </div>
+        <div class="copilot-composer">
+          <textarea id="chat-input" class="copilot-textarea" placeholder="有问题，尽管问（Enter 发送，Shift+Enter 换行）" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendChat(); }"></textarea>
+          <div class="copilot-composer-foot">
+            <div class="copilot-foot-left">
+              <button type="button" class="model-chip" id="copilot-model-chip" onclick="toggleModelQuickPopover(event, this)">未配置模型 ▾</button>
+              <div class="copilot-scope-wrap" id="copilot-scope-wrap">
+                <button type="button" class="copilot-scope-trigger" id="copilot-scope-trigger" onclick="toggleCopilotScopeMenu(event)" title="切换对话知识范围">
+                  <span id="copilot-scope-label">当前记录</span>
+                  <span class="copilot-scope-caret">▾</span>
+                </button>
+                <div class="copilot-scope-menu hidden" id="copilot-scope-menu" onclick="event.stopPropagation()">
+                  <button type="button" class="copilot-scope-opt active" data-scope="current" onclick="setCopilotScope('current');closeCopilotScopeMenu()">
+                    <div class="copilot-scope-opt-row">
+                      <span class="copilot-scope-opt-title">当前记录</span>
+                      <span class="copilot-scope-check">✓</span>
+                    </div>
+                    <div class="copilot-scope-opt-sub" id="copilot-scope-sub-current">仅围绕当前会议全文</div>
+                  </button>
+                  <button type="button" class="copilot-scope-opt" data-scope="category" onclick="setCopilotScope('category');closeCopilotScopeMenu()">
+                    <div class="copilot-scope-opt-row">
+                      <span class="copilot-scope-opt-title">当前分组</span>
+                      <span class="copilot-scope-check">✓</span>
+                    </div>
+                    <div class="copilot-scope-opt-sub" id="copilot-scope-sub-category">跨同分组记录检索</div>
+                  </button>
+                  <button type="button" class="copilot-scope-opt" data-scope="all" onclick="setCopilotScope('all');closeCopilotScopeMenu()">
+                    <div class="copilot-scope-opt-row">
+                      <span class="copilot-scope-opt-title">全部记录</span>
+                      <span class="copilot-scope-check">✓</span>
+                    </div>
+                    <div class="copilot-scope-opt-sub" id="copilot-scope-sub-all">跨全库所有记录检索</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn primary" style="padding:5px 12px;font-size:12px;" id="btn-chat-send" onclick="sendChat()">发送 ↑</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL: UPLOAD / IMPORT -->
+<div class="modal-backdrop" id="modal-upload">
+  <div class="modal" style="width:540px;">
+    <h2>导入文件</h2>
+    <p class="modal-sub">自动识别文件类型：音频/视频自动转写；PDF / Word / Excel / PPT / 图片 / HTML / ZIP / Markdown / TXT 直接导入并支持全文检索。</p>
+    <div class="dropzone" id="dropzone">
+      <div style="margin-bottom:8px;color:var(--accent);"><svg class="ui-ico xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+      <div id="dropzone-text" style="font-size:13.5px;font-weight:500;">拖拽录音、PDF / Word / Excel / PPT、图片、HTML 或 ZIP 到这里</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">支持 音频/视频 · PDF / Word / Excel / PPT / 图片 · HTML / ZIP / 文件夹 · MD / TXT</div>
+      <div class="picker-row">
+        <button type="button" class="btn" onclick="document.getElementById('file-input').click()">选择文件</button>
+        <button type="button" class="btn" onclick="document.getElementById('folder-input').click()">选择 HTML 文件夹</button>
+      </div>
+      <input type="file" id="file-input" class="hidden" multiple accept="audio/*,video/*,.html,.htm,.zip,.pdf,.docx,.doc,.xlsx,.xls,.csv,.pptx,.md,.txt,.png,.jpg,.jpeg,.webp" onchange="onFilesPicked(this.files, false)" />
+      <input type="file" id="folder-input" class="hidden" webkitdirectory directory multiple onchange="onFilesPicked(this.files, true)" />
+    </div>
+
+    <div id="import-mode-banner" class="mode-banner hidden"></div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>标题（留空自动提取文件名；批量录音按各文件名命名）</label>
+        <input id="up-title" class="form-control" placeholder="例如：共享中心调研汇总" />
+      </div>
+      <div class="form-group">
+        <label>发生日期</label>
+        <input id="up-date" type="date" class="form-control" />
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>所属分组</label>
+        <select id="up-category" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label>项目 / 部门标签（逗号分隔）</label>
+        <input id="up-tags" class="form-control" placeholder="例如：共享中心, 资金部" />
+      </div>
+    </div>
+
+    <div id="audio-import-opts">
+      <div class="form-group">
+        <label>语音转写引擎（默认云端 AI 优先，离线自动兜底）</label>
+        <select id="up-whisper" class="form-control">
+          <option value="large-v3-turbo">云端 AI 转写 / large-v3-turbo（高精度）</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:18px;font-size:13px;margin-top:6px;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="up-diarize" checked /> 启用说话人区分与声纹匹配
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="up-auto-ai" checked /> 转写完自动 AI 全套总结（纪要 + 导图 + HTML 报告）
+        </label>
+      </div>
+    </div>
+
+    <div id="existing-import-opts" class="hidden">
+      <div class="form-group hidden" id="entry-html-group">
+        <label>入口主页面（多文件 HTML 文件夹默认打开的页面，子页面相对链接将自动生效）</label>
+        <select id="up-entry-html" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label>同时绑定原始录音文件（可选，绑定后可在页面底部回放）</label>
+        <input type="file" id="up-paired-audio" class="form-control" accept="audio/*,video/*" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-upload')">取消</button>
+      <button class="btn primary" id="btn-start-upload" onclick="submitUpload()">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: API CONFIG (TWO-COLUMN MULTI-MODEL MANAGER) -->
+<div class="modal-backdrop" id="modal-config" onclick="closeModal('modal-config')">
+  <div class="modal cfg-modal cfg-modal-wide" onclick="event.stopPropagation()">
+    <div class="cfg-header cfg-header-sticky">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <h2>模型配置与用量管理</h2>
+        <span class="cfg-header-sub">支持添加多个大模型并随时一键切换</span>
+      </div>
+      <button type="button" class="cfg-close-btn" title="关闭 (Esc)" onclick="closeModal('modal-config')" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="cfg-body-split">
+      <aside class="cfg-profiles-col">
+        <div class="cfg-profiles-head">
+          <span>已添加模型</span>
+          <button type="button" class="cfg-add-profile-btn" onclick="startNewConfigProfile()">＋ 新增</button>
+        </div>
+        <div class="cfg-profiles-list" id="cfg-profiles-list"></div>
+      </aside>
+
+      <div class="cfg-form-col" id="cfg-form-col">
+        <div class="cfg-field">
+          <div class="cfg-label-row">
+            <label class="cfg-label" for="cfg-profile-name">配置别名（可选）</label>
+            <button type="button" class="cfg-adv-link" id="cfg-adv-toggle" onclick="toggleCfgAdvanced()">
+              <span>高级设置</span>
+              <svg class="cfg-adv-ico" id="cfg-adv-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          <input id="cfg-profile-name" class="cfg-input" placeholder="留空自动按「供应商 · 模型」命名，如：智谱主力 / DeepSeek 推理" />
+        </div>
+
+        <div class="cfg-field">
+          <div class="cfg-label-row">
+            <label class="cfg-label">供应商（OpenAI 兼容协议 API）</label>
+          </div>
+          <div class="cfg-select-wrap" id="cfg-provider-wrap">
+            <input type="hidden" id="cfg-provider" value="zhipu" />
+            <button type="button" class="cfg-select-trigger" id="cfg-provider-trigger" onclick="toggleProviderDropdown(event)">
+              <span class="cfg-trigger-left">
+                <span class="cfg-provider-icon" id="cfg-provider-icon"></span>
+                <span class="cfg-provider-name" id="cfg-provider-name">智谱开放平台</span>
+              </span>
+              <svg class="cfg-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="cfg-dropdown hidden" id="cfg-provider-dropdown" onclick="event.stopPropagation()">
+              <div class="cfg-search-wrap">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="cfg-provider-search" class="cfg-search-input" placeholder="搜索" oninput="renderProviderDropdown(this.value)" />
+              </div>
+              <div class="cfg-dropdown-list" id="cfg-provider-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cfg-field">
+          <div class="cfg-label-row">
+            <label class="cfg-label" for="cfg-apikey">API Key <span id="cfg-key-hint" class="cfg-key-hint"></span></label>
+            <a class="cfg-adv-link" href="/static/manual.html?v=20261212-2#sec-apikey" target="_blank" rel="noopener" style="text-decoration:none;">
+              🔑 免费领 2000 万 Tokens · 申请教程 ↗
+            </a>
+          </div>
+          <div class="cfg-apikey-row">
+            <div class="cfg-input-wrap">
+              <input id="cfg-apikey" type="password" class="cfg-input" placeholder="输入你的 API Key" autocomplete="off" onblur="onCfgApiKeyBlur()" />
+              <button type="button" class="cfg-eye-btn" id="cfg-eye-btn" title="显示/隐藏 API Key" onclick="toggleApiKeyVisibility()">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+            <button type="button" class="cfg-test-btn" id="btn-cfg-test" onclick="testApiConfig()">测试连接</button>
+          </div>
+          <div id="cfg-test-result" class="cfg-test-result"></div>
+        </div>
+
+        <div class="cfg-field">
+          <div class="cfg-label-row">
+            <label class="cfg-label" for="cfg-model-select">模型名称 <span id="cfg-models-status" class="cfg-key-hint"></span></label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="cfg-fetch-models-btn" id="btn-cfg-set-auto" onclick="setCurrentModelAsAuto()" title="将当前选中的模型设为该供应商的 Auto 默认模型">★ 设为 Auto 默认</button>
+              <button type="button" class="cfg-fetch-models-btn" id="btn-cfg-fetch-models" onclick="fetchRemoteModels(false)" title="用当前供应商接口与 API Key 拉取该账号可用的全部模型">↻ 获取可用模型</button>
+            </div>
+          </div>
+          <input id="cfg-model-filter" type="text" class="cfg-input cfg-model-filter hidden" placeholder="输入关键词筛选模型（如 glm / deepseek / gpt / qwen）" oninput="filterCfgModelOptions(this.value)" />
+          <div class="cfg-select-native-wrap">
+            <select id="cfg-model-select" class="cfg-select-native" onchange="onCfgModelSelectChange(this.value)"></select>
+            <svg class="cfg-select-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <input id="cfg-model" class="cfg-input cfg-model-custom hidden" placeholder="输入模型名称，例如 GLM-5.4 / deepseek-chat / gpt-4o" />
+        </div>
+
+        <div class="cfg-quota-card" id="cfg-quota-card">
+          <div class="cfg-quota-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="cfg-quota-title">额度与用量</span>
+              <span class="cfg-quota-updated" id="cfg-quota-updated-at"></span>
+            </div>
+            <div class="cfg-quota-actions">
+              <button type="button" class="cfg-quota-btn" id="btn-cfg-quota-refresh" onclick="fetchModelQuota(true)">↻ 刷新</button>
+              <a class="cfg-quota-btn primary hidden" id="cfg-billing-link" href="#" target="_blank" rel="noopener noreferrer">官方账单 ↗</a>
+            </div>
+          </div>
+          <div class="cfg-quota-status-row">
+            <span class="cfg-quota-badge" id="cfg-quota-badge">读取中...</span>
+            <span class="cfg-quota-detail" id="cfg-quota-detail">正在检查额度状态与本地消耗统计</span>
+          </div>
+          <div class="cfg-usage-grid">
+            <div class="cfg-usage-cell">
+              <span class="cfg-usage-label">当前模型今日</span>
+              <strong class="cfg-usage-val" id="cfg-usage-today-calls">0 次</strong>
+            </div>
+            <div class="cfg-usage-cell">
+              <span class="cfg-usage-label">当前模型累计</span>
+              <strong class="cfg-usage-val" id="cfg-usage-today-tokens">0</strong>
+            </div>
+            <div class="cfg-usage-cell">
+              <span class="cfg-usage-label">工作台总累计</span>
+              <strong class="cfg-usage-val" id="cfg-usage-total-tokens" title="">0</strong>
+            </div>
+          </div>
+          <div id="cfg-usage-models-wrap" class="cfg-usage-models-wrap hidden">
+            <div class="cfg-usage-models-head">各模型独立统计（今日 / 累计）</div>
+            <div id="cfg-usage-models-list" class="cfg-usage-models-list"></div>
+          </div>
+          <div class="cfg-quota-foot">
+            <span id="cfg-usage-model-note">当前模型累计：0 次 · 0 Tokens</span>
+            <button type="button" class="cfg-quota-reset" onclick="resetLocalUsage()">清空全部统计</button>
+          </div>
+        </div>
+
+        <div class="cfg-advanced hidden" id="cfg-advanced-panel">
+          <div class="cfg-field">
+            <label class="cfg-label" for="cfg-baseurl">API Base URL</label>
+            <input id="cfg-baseurl" class="cfg-input" placeholder="open.bigmodel.cn/api/paas/v4" />
+          </div>
+          <div class="cfg-field">
+            <label class="cfg-label" for="cfg-whisper">默认本地转写模型</label>
+            <div class="cfg-select-native-wrap">
+              <select id="cfg-whisper" class="cfg-select-native">
+                <option value="large-v3-turbo">large-v3-turbo（高精度 · 离线最强）</option>
+              </select>
+              <svg class="cfg-select-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+          <div class="cfg-field">
+            <label class="cfg-label" for="cfg-custom-prompt">全局自定义设计指令（可选）</label>
+            <textarea id="cfg-custom-prompt" class="cfg-input" rows="3" style="resize:vertical;min-height:76px;line-height:1.5;font-family:inherit;" placeholder="留空则严格按内置 v2.0 技能模版生成；填写后大模型将按你的想法调整纪要风格、关注维度与 HTML 排版（例如：偏高管一页纸风格、突出成本与风险对比表、采用深蓝商务主题）"></textarea>
+          </div>
+          <div class="cfg-field" style="margin-bottom:0;padding-top:10px;border-top:1px solid var(--border-soft);">
+            <div class="cfg-label-row" style="margin-bottom:4px;">
+              <label class="cfg-label">全库数据安全备份</label>
+              <button type="button" class="cfg-quota-btn primary" id="btn-export-backup" onclick="exportFullBackup()">📦 导出全库备份 (ZIP)</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">打包全部会议录音、逐字稿、文档、分类与声纹库，严格不包含 API Key 配置。</div>
+          </div>
+          <div id="desktop-app-controls" class="cfg-field hidden" style="margin-top:12px;margin-bottom:0;padding-top:10px;border-top:1px solid var(--border-soft);">
+            <div class="cfg-label-row" style="margin-bottom:4px;">
+              <label class="cfg-label">桌面端版本与数据目录 <span id="desktop-app-version" class="cfg-key-hint">v1.0.0</span></label>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="cfg-quota-btn" onclick="openDesktopDataDir()">打开数据目录</button>
+                <button type="button" class="cfg-quota-btn primary" id="btn-check-update" onclick="checkDesktopUpdate(true)">检查更新</button>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">更新仅替换程序本体，独立数据目录中的会议记录与设置永久保留。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cfg-footer cfg-footer-sticky">
+      <button type="button" class="cfg-btn-delete hidden" id="btn-cfg-delete" onclick="deleteEditingConfigProfile()">删除此模型</button>
+      <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
+        <button type="button" class="cfg-btn-cancel" onclick="closeModal('modal-config')">取消</button>
+        <button type="button" class="cfg-btn-save" id="btn-cfg-save" onclick="saveApiConfig()">保存并启用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBAL QUICK MODEL SWITCH POPOVER -->
+<div id="model-quick-popover" class="model-quick-popover hidden" onclick="event.stopPropagation()"></div>
+
+<!-- MODAL: VOICEPRINT LIBRARY -->
+<div class="modal-backdrop" id="modal-voiceprint">
+  <div class="modal" style="width:490px;">
+    <h2>个人声纹库（本地离线）</h2>
+    <p class="modal-sub">提前录入本人或常用参会人的 6-8 秒语音样本，以后每次转写区分说话人时将自动匹配并标出姓名，特征仅保存在你本机。</p>
+    <div class="form-group">
+      <label>姓名 / 称呼（如：我、张总、资金部-李经理）</label>
+      <input id="vp-name" class="form-control" placeholder="请输入姓名" />
+    </div>
+    <div class="rec-studio" style="padding:12px 14px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span id="vp-rec-status" style="font-size:12.5px;color:var(--text-secondary);">点击下方按钮朗读一段自然话语（约 8 秒自动完成）</span>
+        <span id="vp-countdown" style="font-size:13px;font-weight:700;color:var(--accent);"></span>
+      </div>
+      <div class="rec-meter-wrap" style="margin-bottom:10px;"><div class="rec-meter-bar" id="vp-meter-bar"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn accent" id="btn-vp-rec" onclick="recordVoiceprintSample()">录制 8 秒声纹</button>
+        <button type="button" class="btn" onclick="document.getElementById('vp-file-input').click()">从本地音频导入</button>
+        <input type="file" id="vp-file-input" class="hidden" accept="audio/*" onchange="uploadVoiceprintFile(this.files[0])" />
+      </div>
+    </div>
+    <div style="font-size:12.5px;font-weight:600;color:var(--text-secondary);">已录入的声纹</div>
+    <div class="vp-list" id="vp-list">
+      <div style="font-size:12.5px;color:var(--text-muted);padding:12px 0;">暂无已录入声纹</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeVoiceprintModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RENAME SPEAKER -->
+<div class="modal-backdrop" id="modal-speaker">
+  <div class="modal" style="width:380px;">
+    <h2>修改说话人名称</h2>
+    <p class="modal-sub">修改后将自动同步更新本场会议中该说话人的所有发言段落。</p>
+    <div class="form-group">
+      <label id="spk-modal-label">原名称</label>
+      <input id="spk-new-name" class="form-control" placeholder="例如：资金部-张总" onkeydown="if(event.key==='Enter') confirmRenameSpeaker()" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-speaker')">取消</button>
+      <button class="btn primary" onclick="confirmRenameSpeaker()">全局保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ATTACH HTML / AUDIO / OFFICE DOCS TO EXISTING MEETING -->
+<div class="modal-backdrop" id="modal-attach">
+  <div class="modal" style="width:490px;">
+    <h2>追加挂载参考资料与录音</h2>
+    <p class="modal-sub" id="attach-target-desc">支持将 HTML 报告、PDF、PPT、Excel、Word 文档或原录音追加挂载到当前记录下，统一在详情页查看或下载。</p>
+    <div class="dropzone" style="padding:20px 14px;" onclick="document.getElementById('attach-file-input').click()">
+      <div style="margin-bottom:8px;color:var(--accent);"><svg class="ui-ico lg" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></div>
+      <div id="attach-picked-text" style="font-size:13px;font-weight:500;">点击选择 PDF / PPT / Excel / Word / HTML / ZIP 或录音文件</div>
+      <div class="picker-row" onclick="event.stopPropagation()">
+        <button type="button" class="btn" onclick="document.getElementById('attach-file-input').click()">选择文件</button>
+        <button type="button" class="btn" onclick="document.getElementById('attach-folder-input').click()">选择 HTML 文件夹</button>
+      </div>
+      <input type="file" id="attach-file-input" class="hidden" multiple accept="audio/*,video/*,.html,.htm,.zip,.css,.js,.png,.jpg,.svg,.pdf,.ppt,.pptx,.xls,.xlsx,.doc,.docx,.txt,.md,.csv" onchange="onAttachFilesPicked(this.files)" />
+      <input type="file" id="attach-folder-input" class="hidden" webkitdirectory directory multiple onchange="onAttachFilesPicked(this.files)" />
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-attach')">取消</button>
+      <button type="button" class="btn primary" id="btn-submit-attach" onclick="submitAttach()">确认挂载</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: MERGE TWO MEETINGS -->
+<div class="modal-backdrop" id="modal-merge">
+  <div class="modal" style="width:520px;">
+    <h2>合并同类会议记录</h2>
+    <p class="modal-sub" id="merge-target-desc">选择另一条记录合并到当前主记录中：双方的 HTML 报告、音频、逐字稿、纪要、待办与笔记将自动汇总，被合并的源记录将被移除。</p>
+    <div class="form-group">
+      <input id="merge-search" class="form-control" placeholder="搜索要合并进来的记录标题..." oninput="renderMergeCandidates()" />
+    </div>
+    <div id="merge-candidates-list" class="merge-list"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="closeModal('modal-merge')">取消</button>
+      <button type="button" class="btn primary" id="btn-confirm-merge" onclick="confirmMergeMeeting()">确认合并</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: UNIFIED MINIMAL DIALOG (Confirm / Prompt / Tag & Speaker Picker) -->
+<div class="modal-backdrop" id="modal-ui-dialog" onclick="if(event.target===this) closeUiDialog(null)">
+  <div class="modal cfg-modal ui-dialog-modal" onclick="event.stopPropagation()">
+    <div class="cfg-header" style="margin-bottom:10px;">
+      <h2 id="ui-dialog-title">确认操作</h2>
+      <button type="button" class="cfg-close-btn" title="关闭" onclick="closeUiDialog(null)" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="ui-dialog-body" class="ui-dialog-body"></div>
+    <div class="cfg-footer" id="ui-dialog-footer" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<!-- MODAL: IMAGE LIGHTBOX -->
+<div class="modal-backdrop" id="modal-lightbox" onclick="closeModal('modal-lightbox')">
+  <div class="modal lightbox-modal" onclick="event.stopPropagation()">
+    <div class="cfg-header" style="margin-bottom:10px;">
+      <h2 id="lightbox-title">笔记贴图预览</h2>
+      <button type="button" class="cfg-close-btn" title="关闭" onclick="closeModal('modal-lightbox')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="" alt="预览图" />
+    </div>
+    <div id="lightbox-caption" class="lightbox-caption hidden"></div>
+  </div>
+</div>
+
+<div id="ctx-menu" class="ctx-menu hidden" onclick="event.stopPropagation()"></div>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js?v=20261213-1"></script>
+
+<div id="post-record-archetype-card" class="post-rec-arch-card hidden" role="dialog" aria-label="选择 HTML 报告模版">
+  <div class="post-rec-arch-head">
+    <div class="post-rec-arch-title">🎨 选择本场 HTML 报告模版</div>
+    <button type="button" class="post-rec-arch-close" title="按默认模版继续" onclick="dismissPostRecordArchetypePrompt()">✕</button>
+  </div>
+  <div class="post-rec-arch-sub" id="post-rec-arch-sub">录音已保存并开始后台分析，不选将在 <strong id="post-rec-arch-sec">8</strong>s 后默认按自动识别生成</div>
+  <div class="post-rec-arch-grid" id="post-rec-arch-grid"></div>
+  <div class="post-rec-arch-foot">
+    <span class="post-rec-arch-hint" id="post-rec-arch-hint">悬停可暂停倒计时</span>
+    <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="dismissPostRecordArchetypePrompt()">按默认继续</button>
+  </div>
+  <div class="post-rec-arch-bar"><div class="post-rec-arch-bar-fill" id="post-rec-arch-bar-fill"></div></div>
+</div>
+
+<!-- DESKTOP AUTO-UPDATE BANNER -->
+<div id="desktop-update-banner" class="desktop-update-banner hidden">
+  <div class="desktop-update-head">
+    <strong id="desktop-update-title">发现新版本</strong>
+    <button type="button" class="att-del-btn" onclick="document.getElementById('desktop-update-banner').classList.add('hidden')" title="稍后提醒">×</button>
+  </div>
+  <div id="desktop-update-notes" class="desktop-update-notes">你的本地会议、文档与配置数据不会受影响。</div>
+  <div class="desktop-update-actions">
+    <button type="button" class="btn" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('desktop-update-banner').classList.add('hidden')">稍后</button>
+    <button type="button" class="btn primary" style="padding:5px 12px;font-size:12px;" id="btn-install-update" onclick="installDesktopUpdate()">立即更新并重启</button>
+  </div>
+</div>
+
+</body>
+</html>

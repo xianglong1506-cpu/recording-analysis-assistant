@@ -1,0 +1,32 @@
+# ---- 严禁上传的个人隐私数据与本地大模型 ----
+data/
+models/
+config.json
+*.key
+*.pem
+.env
+.env.*
+
+# ---- 旧版桌面启动器与打包临时产物 ----
+会议纪要工作台.app/
+desktop/node_modules/
+desktop/.pyinstaller_build/
+desktop/.tmp_icon/
+desktop/src-tauri/target/
+desktop/src-tauri/binaries/
+*.dmg
+*.exe
+*.msi
+*.tar.gz
+*.sig
+*.app/
+
+# ---- 系统与编译缓存 ----
+.DS_Store
+._.DS_Store
+._*
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+venv/
